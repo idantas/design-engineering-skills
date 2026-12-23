@@ -25,13 +25,11 @@ cp -R design-engineering-skills/skills/you-sure ~/.claude/skills/
 
 Replace `you-sure` with the skill you want. For a single project, copy it into `.claude/skills/` inside it. In Codex and Cursor, use each one's skills folder.
 
-Optional shortcut in Claude Code: type `/ux-audit` instead of `/agentic-ux-audit`. Create `~/.claude/commands/ux-audit.md` with:
+Optional shortcut in Claude Code: type `/ux-audit` instead of `/agentic-ux-audit`. The file is in the skill folder; copy it to your commands:
 
-```markdown
----
-description: Short alias for the agentic-ux-audit skill
----
-Use the agentic-ux-audit skill. Focus: $ARGUMENTS
+```bash
+mkdir -p ~/.claude/commands
+cp design-engineering-skills/skills/agentic-ux-audit/ux-audit.md ~/.claude/commands/
 ```
 
 Then `/ux-audit` runs the full audit, and `/ux-audit ax` (or `control`, `people`) runs one block.
