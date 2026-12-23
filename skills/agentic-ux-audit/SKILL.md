@@ -50,7 +50,7 @@ Then classify, from the strongest signal found:
 | **Agent that acts** | tools that write, a loop, or a run without a person | A · B · C. A run without a person makes the Stop Button, Audit Log and Permission Scoping weigh more |
 | **Several agents** | agents that call other agents | A · B · C, and check that permissions and logs follow each handoff |
 
-Start the report with a **Project profile** section: the profile, the signals with file and line, and every place the agent runs (UI, API route, job). A model call with tools in a background job is an agent even if the UI shows none. A UI that says "agent" but only calls a model for text is text only.
+Start the report with a **Project profile** section: the profile, the signals with file and line, and every place the agent runs (UI, API route, job). When a signal points to an opportunity (section 5 of the output), mark it right there with "↗ opportunity N", so the reader sees why it matters. A model call with tools in a background job is an agent even if the UI shows none. A UI that says "agent" but only calls a model for text is text only.
 
 In a large project, start from what the profile found: where the agent is called, the tools it gets, the chat and approval UI, and what is saved as memory or logs. Do not read the whole repository.
 
@@ -215,9 +215,12 @@ Produce:
 
 1. **Project profile** — as in section 0.
 
-2. **Assessment per item**, grouped by block — for each one: status, the evidence in the code or its absence, and a concrete recommendation if partial or missing. For **not applicable**, one line saying why; in the table, priority "—".
+2. **Assessment per item**, grouped by block — for each one: status and the evidence in the code or its absence. Then:
+   - **partial** or **missing**: always a concrete recommendation (→ file, point in the flow, what the person will now see).
+   - **implemented**: a recommendation only when the evidence shows a clear next step worth it; otherwise none.
+   - **not applicable**: one line saying why; in the table, priority "—".
 
-3. **Summary table**, one row per item, with the block in the first column, and at the end one score line per block: "A: X of Y implemented (Y = the ones that apply)".
+3. **Summary table**, one row per item, with the block in the first column, and at the end one score line per block with the percentage: "A: X of Y implemented (Z%) · P partial" (Y = the ones that apply; Z = X ÷ Y, rounded).
 
 | Block | Item | Status | Suggested priority |
 |---|---|---|---|
@@ -226,6 +229,16 @@ Produce:
 | C | 19. Machine-Readable UI … 23. Agent Identity & Scopes | | |
 
 4. **Top 3 critical gaps**, across the three blocks — the missing or partial items with the highest risk for this specific project, with the reason. Risk of real harm (a duplicated action, an action with no owner, an instruction coming from an e-mail) weighs more than missing comfort. A partial that gives a false sense of safety (a "stop" that does not stop) is usually worse than a missing one. Items with the same cause count as one gap. If fewer than 3 are left, list only those.
+
+5. **Opportunities** — up to 5 improvements the 23 items do not ask for, but the profile and the code show would make the product better for people or for agents. They are not failures: they are what the product could do next. Look for them in what the profile found:
+   - **Tools:** what the agent can only read but the people would benefit from it doing (with confirmation), and the other way round.
+   - **Learning from use:** what the product already sees and throws away — a search with no result, a question the agent could not answer, a correction the person made, a note marked wrong. Saving it turns into better answers, content to write, or a list for the team.
+   - **Signals already in the code** that never reach the screen (a confidence score, a reason, a source).
+   - **Agents as users:** a way in for outside agents that the existing code makes cheap (the API exists, only the docs or an MCP server are missing).
+
+   Each opportunity, in a few lines: **what** · **evidence** (file:line of what exists today) · **why it is worth it** for this product · **effort** (small / medium / large). Check the project's plans and docs first: if it is already planned, say so and point to the file. No generic ideas ("add AI analytics"): without evidence in the code, leave it out.
+
+6. **For your agent** — one block per Top 3 gap and per opportunity worth doing, ready to paste into the user's coding agent. Each block names the files, says what to change, what must not change, and how to check it worked (a test, a command, what to see on screen). Written in the user's language, as an instruction, not as a report.
 
 ---
 
@@ -239,6 +252,8 @@ Produce:
 | Using **not applicable** to dodge a hard item | **Not applicable** only when the agent does not do that action. If it does and does not control it, it is **missing**. |
 | Giving **partial** to a mechanism that exists only behind the scenes and never reaches the person (a confirmation the route always approves, a flag no caller passes) | What runs is what counts. If no real path uses it, it is **missing**; say in the evidence that the code is already there, because that makes the fix cheaper. Unlike a visible "stop" that does not work: that one is **partial** and gives false safety. |
 | Generic recommendation ("add logs") | Name the file, the point in the flow and what the person will now see. |
+| Listing an opportunity because it is a good idea in general | An opportunity needs evidence in this code (what exists today and is wasted or one step away). Otherwise it is a guess. |
+| An opportunity that repeats a gap | If one of the 23 items already covers it, it goes there. Opportunities are what the items do not ask for. |
 | Skipping block C because "the product is not for agents" | Any product with a UI or an API can be used by an agent. C only does not apply to a tool with neither. |
 | Counting the same problem in two items | Assess each item, but when several fail from the same cause (e.g.: the route approves everything, so 2, 6 and 12 fail), explain the cause in the most serious item and in the others write "same cause as item N". In the Top 3, one cause takes one slot. |
 
