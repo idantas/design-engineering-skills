@@ -1,28 +1,30 @@
 # Design Engineering Skills
 
-Skills de design engineering para agentes de código (Claude Code, Codex, Cursor): planejar, auditar a UX de produtos com agente, escrever código enxuto e revisar antes de subir. São as que eu uso no dia a dia. Cada pasta em `skills/` é uma skill completa.
+Design engineering skills for coding agents (Claude Code, Codex, Cursor): planning, auditing the UX of products with agents, writing lean code and reviewing before you push. These are the ones I use every day. Each folder in `skills/` is a complete skill.
 
-Open source, licença MIT: pode usar, copiar e adaptar, mantendo o crédito.
+The instructions are in English and the skills answer in the user's language. Each one was tested before and after every change, including with answers in Brazilian Portuguese.
 
-| Skill | Para que serve |
+Open source, MIT license: use, copy and adapt them, keeping the credit.
+
+| Skill | What it is for |
 |---|---|
-| [you-sure](skills/you-sure) | Revisa um plano ou recomendação antes de entregar e calcula a confiança a partir de evidência. Roda sozinha em planos, em "tem certeza?" e antes de ações sem volta. |
-| [agentic-ux-audit](skills/agentic-ux-audit) | Audita a UX de um produto com IA em 23 itens e três blocos: controle (o agente respeita a pessoa?), pessoas (ela entende, confia na medida certa e corrige?) e agentes (AX: um agente externo consegue usar o produto?). |
-| [next](skills/next) | Lê o projeto e o roadmap e diz qual é a próxima fase, separando o que funciona do que só existe no código. |
-| [lazy-code](skills/lazy-code) | Faz a menor mudança completa: sem abstração, dependência ou código "para depois". |
-| [code-review-seguro](skills/code-review-seguro) | Revisa um diff antes de subir: bug, segurança, escala e teste, com veredito. |
+| [you-sure](skills/you-sure) | Reviews a plan or recommendation before delivering it and computes confidence from evidence. Runs on its own for plans, on "are you sure?" and before irreversible actions. |
+| [agentic-ux-audit](skills/agentic-ux-audit) | Finds the agent in the code and audits the UX of a product with AI in 23 items and three blocks: control (does the agent respect the person?), people (do they understand it, trust it the right amount and correct it?) and agents (AX: can an outside agent use the product?). |
+| [next](skills/next) | Reads the project and the roadmap and says what the next phase is, separating what works from what only exists in the code. |
+| [lazy-code](skills/lazy-code) | Makes the smallest complete change: no abstraction, dependency or "for later" code. |
+| [safe-code-review](skills/safe-code-review) | Reviews a diff before pushing: bugs, security, scale and tests, with a verdict. Formerly `code-review-seguro`. |
 
-## Instalar
+## Install
 
-Claude Code, só para você:
+Claude Code, just for you:
 
 ```bash
 git clone https://github.com/idantas/design-engineering-skills.git
 cp -R design-engineering-skills/skills/you-sure ~/.claude/skills/
 ```
 
-Troque `you-sure` pela skill que quiser. Para um projeto só, copie para `.claude/skills/` dentro dele. No Codex e no Cursor, use a pasta de skills de cada um.
+Replace `you-sure` with the skill you want. For a single project, copy it into `.claude/skills/` inside it. In Codex and Cursor, use each one's skills folder.
 
-## Licença
+## License
 
-MIT, em `LICENSE`. `lazy-code` e `code-review-seguro` são adaptações do [Ponytail](https://github.com/DietrichGebert/ponytail), de DietrichGebert, também MIT: cada uma traz a licença original na própria pasta.
+MIT, in `LICENSE`. `lazy-code` and `safe-code-review` are adaptations of [Ponytail](https://github.com/DietrichGebert/ponytail), by DietrichGebert, also MIT: each one carries the original license in its own folder.

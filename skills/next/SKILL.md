@@ -1,7 +1,7 @@
 ---
 name: next
-description: "Use quando o usuário chamar /next ou perguntar qual é a próxima fase, onde o projeto parou ou o que falta fazer nele."
-argument-hint: "[foco opcional, ex.: só o backend]"
+description: "Use when the user calls /next or asks what the next phase is, where the project stopped or what is left to do in it."
+argument-hint: "[optional focus, e.g.: backend only]"
 disable-model-invocation: true
 metadata:
   author: Iverson Dantas
@@ -9,74 +9,74 @@ metadata:
 
 # next
 
-Descubra em que ponto o projeto está e qual é a próxima fase, com evidência no código. Só diagnostique e apresente o plano: não implemente nada.
+Find out where the project stands and what the next phase is, with evidence from the code. Only diagnose and present the plan: do not implement anything. Answer in the user's language, headings included.
 
-Se `$ARGUMENTS` foi passado, use como foco da auditoria (ex.: "só o backend", "ignora o mobile").
+If `$ARGUMENTS` was given, use it as the focus of the audit (e.g.: "backend only", "skip mobile").
 
-## 1. Ache o roadmap
+## 1. Find the roadmap
 
-Procure, nesta ordem, e use o primeiro que tiver fases, milestones ou metas:
+Look, in this order, and use the first one that has phases, milestones or goals:
 
-1. `CLAUDE.md` ou `AGENTS.md` na raiz
-2. `ROADMAP.md`, `PROGRESS.md` ou `PLAN.md`
-3. `docs/` (planos e specs)
+1. `CLAUDE.md` or `AGENTS.md` at the root
+2. `ROADMAP.md`, `PROGRESS.md` or `PLAN.md`
+3. `docs/` (plans and specs)
 4. `README.md`
 
-Sem roadmap em nenhum deles: diga isso em uma linha, monte um retrato do estado atual a partir do código e do git, e pergunte qual é a meta antes de propor uma fase. Não invente um roadmap.
+No roadmap in any of them: say so in one line, build a picture of the current state from the code and git, and ask what the goal is before proposing a phase. Do not invent a roadmap.
 
-## 2. Audite o código
+## 2. Audit the code
 
-Para cada milestone da fase atual e das anteriores, confira no código se foi feito:
+For each milestone of the current phase and the earlier ones, check in the code whether it was done:
 
-- Leia os arquivos que importam (rotas, componentes, serviços, schema, store).
-- Funciona de verdade, ou é só esqueleto? Esqueleto não conta como feito.
-- Procure `TODO`, `FIXME` e placeholders pendentes.
+- Read the files that matter (routes, components, services, schema, store).
+- Does it really work, or is it just a skeleton? A skeleton does not count as done.
+- Look for pending `TODO`, `FIXME` and placeholders.
 
-## 3. Confira o git
+## 3. Check git
 
-- `git log --oneline -20`: commits recentes.
-- `git status`: o working tree está limpo?
-- `git log @{u}..HEAD --oneline`: tem commit local que não subiu? Se a branch não tiver upstream, compare com a branch padrão do remoto (`git remote show origin`) e diga qual usou.
+- `git log --oneline -20`: recent commits.
+- `git status`: is the working tree clean?
+- `git log @{u}..HEAD --oneline`: are there local commits not pushed? If the branch has no upstream, compare with the remote's default branch (`git remote show origin`) and say which one you used.
 
-## 4. Escolha a próxima fase
+## 4. Pick the next phase
 
-- Quais milestones da fase atual estão completos?
-- Quais estão pela metade (o esqueleto existe, falta a lógica)?
-- Qual é o próximo a atacar?
+- Which milestones of the current phase are complete?
+- Which are halfway (the skeleton exists, the logic is missing)?
+- Which one is next?
 
-## 5. Responda neste formato
+## 5. Answer in this format
 
 ```
-## Status do projeto: [nome]
+## Project status: [name]
 
-**Fase atual:** [nome]
-**Progresso:** [X de Y milestones completos]
+**Current phase:** [name]
+**Progress:** [X of Y milestones complete]
 
-### Completo
-- [milestone]: [evidência: arquivo, funcionalidade]
+### Complete
+- [milestone]: [evidence: file, feature]
 
-### Pela metade
-- [milestone]: [o que falta]
+### Halfway
+- [milestone]: [what is missing]
 
-### Não iniciado
+### Not started
 - [milestone]
 
 ---
 
-## Próxima fase: [nome]
+## Next phase: [name]
 
-**Meta:** [objetivo específico]
+**Goal:** [specific objective]
 
-**O que fazer:**
-1. [tarefa concreta, com os arquivos envolvidos]
+**What to do:**
+1. [concrete task, with the files involved]
 2. ...
 
-**Depende de:** [o que precisa estar pronto antes]
-**Arquivos principais:** [o que será criado ou modificado]
+**Depends on:** [what has to be ready first]
+**Main files:** [what will be created or changed]
 ```
 
-## Regras
+## Rules
 
-- Seja honesto sobre o que é esqueleto e o que funciona.
-- Se o working tree não estiver limpo, ou houver commit que não subiu, avise antes do plano.
-- Não implemente nada. Se o usuário quiser começar a fase, o próximo passo é desenhar a solução antes de codar (por exemplo, com a skill `brainstorming`).
+- Be honest about what is a skeleton and what works.
+- If the working tree is not clean, or there are commits not pushed, say so before the plan.
+- Do not implement anything. If the user wants to start the phase, the next step is to design the solution before coding (for example, with the `brainstorming` skill).

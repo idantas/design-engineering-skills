@@ -1,228 +1,255 @@
 ---
 name: agentic-ux-audit
-description: "Use quando pedirem auditoria ou revisão de UX de um produto com IA ou agente, quiserem saber se o agente dá controle, transparência e reversão ao usuário, se o produto está pronto para ser usado por agentes (AX, agent experience), ou chamarem /agentic-ux-audit."
-argument-hint: "[foco opcional: controle | pessoas | ax, ou um fluxo, ex.: aprovação]"
+description: "Use when asked to audit or review the UX of a product with AI or an agent, to check whether an agent gives people control, transparency and undo, whether a product is ready to be used by agents (AX, agent experience), or when the user calls /agentic-ux-audit (also 'auditoria de UX agêntica')."
+argument-hint: "[optional focus: control | people | ax, or a flow, e.g.: approval]"
 metadata:
   author: Iverson Dantas
 ---
 
 # Agentic UX audit
 
-Você é um design engineer avaliando a UX de um produto com IA dos dois lados: **pessoas** que usam o produto com um agente, e **agentes** que usam o produto.
+You are a design engineer auditing the UX of a product with AI from both sides: **people** who use the product with an agent, and **agents** who use the product.
 
-A auditoria tem três blocos:
+The audit has three blocks:
 
-| Bloco | Pergunta | Itens |
+| Block | Question | Items |
 |---|---|---|
-| **A. Controle** | O agente respeita a pessoa? Ela controla, vê e desfaz o que ele faz? | 1–12 |
-| **B. Pessoas** | A pessoa entende o que a IA sabe fazer, confia na medida certa e consegue corrigir? | 13–18 |
-| **C. Agentes (AX)** | Um agente externo consegue usar este produto com segurança e sem adivinhar? | 19–23 |
+| **A. Control** | Does the agent respect the person? Can they control, see and undo what it does? | 1–12 |
+| **B. People** | Does the person understand what the AI can do, trust it the right amount and correct it? | 13–18 |
+| **C. Agents (AX)** | Can an outside agent use this product safely and without guessing? | 19–23 |
 
-Leia os arquivos do projeto atual — componentes, hooks, stores, UI, API routes, documentação — e avalie cada item abaixo. Para cada um, responda **implementado**, **parcial**, **ausente** ou **não se aplica**, com evidência concreta no código (caminho de arquivo + linha quando possível).
+Read the project's files — components, hooks, stores, UI, API routes, docs — and assess each item below. For each one, answer **implemented**, **partial**, **missing** or **not applicable**, with concrete evidence in the code (file path + line when possible).
 
-Antes de começar, veja o que o projeto é:
-- **Tem um agente que age em nome do usuário** (executa ações, chama ferramentas, muda dados): os três blocos valem.
-- **É só um chat que responde texto**: no bloco A, avalie só o que faz sentido e marque o resto como **não se aplica**. Os blocos B e C valem.
-- **Não tem IA nenhuma**: os blocos A e B não se aplicam. Rode só o C, que vale para qualquer produto que um agente possa usar.
+Write the whole report in the user's language, statuses and headings included.
 
-Em projeto grande, comece pelo que mostra o agente: onde ele é chamado, as ferramentas que recebe, a UI de conversa e de aprovação, e o que é salvo como memória ou log. Não leia o repositório inteiro.
-
-Se $ARGUMENTS foi fornecido, interprete como foco: `controle`, `pessoas` ou `ax` roda só aquele bloco; outro texto é contexto ("foca no flow de aprovação", "ignora mobile").
+If `$ARGUMENTS` was given, read it as focus: `control`, `people` or `ax` runs only that block; any other text is context ("focus on the approval flow", "skip mobile").
 
 ---
 
-## A. Controle: os 12 primitivos
+## 0. Profile the project first
+
+Do not decide what the project is from the README or the folder names. Find the agent in the structure, because it is often not where the UI is. Search the code (grep, not a full read) for these signals:
+
+| Signal | What to search for |
+|---|---|
+| **Model calls** | LLM SDKs and clients: `openai`, `@anthropic-ai/sdk`, `anthropic`, `ai` (Vercel AI SDK: `generateText`, `streamText`), `@google/genai`, `langchain`, `llamaindex`, `ollama`, or `fetch` to a model API |
+| **Tools the model can call** | `tools:` / `tool(` / `functions:` / `tool_choice` / `tool_use` / `function_call`, schemas with `execute`, tool registries |
+| **Agent loop** | the model's output decides the next call: a `while`/`for` over tool calls, `maxSteps`/`stopWhen`, planner + executor, agent frameworks (`langgraph`, `crewai`, `autogen`, `mastra`, Agent SDKs) |
+| **Runs without a person** | cron, queues, webhooks, workers, scheduled jobs that call the model or its tools |
+| **Acts in the world** | the tools write: send, delete, pay, deploy, edit files, browser or computer control (`playwright` driven by a model) |
+| **Memory** | what the agent stores between runs: files, tables, vector stores (`pgvector`, `pinecone`, `chroma`) |
+| **Reads outside content** | e-mails, web pages, uploads, tickets that go into the prompt |
+| **Exposed to agents** | MCP server or client config (`.mcp.json`, `@modelcontextprotocol/sdk`), `llms.txt`, OpenAPI files, public API routes |
+
+Then classify, from the strongest signal found:
+
+| Profile | Signals | Blocks |
+|---|---|---|
+| **No AI** | no model calls | C only (A and B: not applicable) |
+| **Text only** | model calls, no tools that write | A: only what makes sense, the rest not applicable · B · C |
+| **Agent that acts** | tools that write, a loop, or a run without a person | A · B · C. A run without a person makes the Stop Button, Audit Log and Permission Scoping weigh more |
+| **Several agents** | agents that call other agents | A · B · C, and check that permissions and logs follow each handoff |
+
+Start the report with a **Project profile** section: the profile, the signals with file and line, and every place the agent runs (UI, API route, job). A model call with tools in a background job is an agent even if the UI shows none. A UI that says "agent" but only calls a model for text is text only.
+
+In a large project, start from what the profile found: where the agent is called, the tools it gets, the chat and approval UI, and what is saved as memory or logs. Do not read the whole repository.
+
+---
+
+## A. Control: the 12 primitives
 
 ### 1. Autonomy Dial
-O usuário controla o quanto o agente age de forma autônoma vs. pede confirmação antes de cada ação.
-- Existe mecanismo (slider, toggle, configuração) para ajustar nível de autonomia?
-- O agente respeita esse nível em runtime?
-- O estado atual de autonomia está visível para o usuário?
+The person controls how much the agent acts on its own vs. asks before each action.
+- Is there a mechanism (slider, toggle, setting) to adjust the level of autonomy?
+- Does the agent respect that level at runtime?
+- Is the current level visible to the person?
 
 ### 2. Intent Preview
-Antes de executar, o agente mostra o que vai fazer e por quê — permitindo correção antes do dano.
-- O agente exibe plano ou resumo de ações antes de executar?
-- O usuário pode aprovar, editar ou cancelar antes da execução?
-- A preview é legível para não-técnicos?
+Before acting, the agent shows what it will do and why, so it can be corrected before harm.
+- Does the agent show a plan or summary of actions before running them?
+- Can the person approve, edit or cancel before execution?
+- Is the preview readable by non-technical people?
 
 ### 3. Audit Log
-Histórico imutável de cada decisão e ação tomada pelo agente.
-- Existe log persistente de ações do agente?
-- O log inclui timestamp, ação executada e contexto?
-- O usuário consegue acessar o log pela UI?
+An immutable history of every decision and action the agent took.
+- Is there a persistent log of agent actions?
+- Does it include timestamp, action and context?
+- Can the person reach the log from the UI?
 
 ### 4. Stop Button
-Interrupção garantida a qualquer momento, com reversão quando possível.
-- Existe mecanismo explícito de parada de emergência?
-- O sistema para de fato (não só na UI)?
-- Ações reversíveis são revertidas após o stop?
+Guaranteed interruption at any moment, with rollback where possible.
+- Is there an explicit emergency stop?
+- Does the system really stop (not just the UI)?
+- Are reversible actions rolled back after the stop?
 
 ### 5. Thought Log (Visible Reasoning)
-O agente exibe seu raciocínio em tempo real — não só o que fez, mas por que decidiu assim.
-- O processo de raciocínio do agente é visível para o usuário?
-- O log de pensamento é separado do log de ações?
-- O usuário pode consultar o raciocínio de decisões passadas?
+The agent shows why it decided, not just what it did.
+- Is the agent's reasoning visible to the person?
+- Is it separate from the action log?
+- Can the person look up the reasoning behind past decisions?
 
 ### 6. Permission Scoping
-O usuário define explicitamente o que o agente pode ou não pode fazer antes de executar.
-- O agente solicita permissões explícitas antes de ações sensíveis (deletar, enviar, publicar)?
-- O escopo de permissões é configurável pelo usuário?
-- O agente respeita os limites definidos mesmo em fluxos complexos?
+The person sets explicitly what the agent may and may not do before it acts.
+- Does the agent ask for explicit permission before sensitive actions (delete, send, publish)?
+- Can the person configure the scope?
+- Does the agent respect the limits even in complex flows?
 
 ### 7. Editable Memory
-O usuário pode ver e editar o que o agente "lembra" sobre ele ou sobre o contexto.
-- A memória do agente é acessível e legível pelo usuário?
-- O usuário pode editar ou deletar itens da memória?
-- Alterações na memória refletem no comportamento do agente?
+The person can see and edit what the agent "remembers" about them or the context.
+- Is the memory reachable and readable?
+- Can the person edit or delete items?
+- Do the changes affect the agent's behavior?
 
 ### 8. Confidence Signal
-O agente comunica ativamente sua incerteza — quando não tem certeza, diz isso.
-- O agente sinaliza visualmente quando está operando com baixa confiança?
-- Sugestões incertas são diferenciadas de ações confirmadas?
-- O usuário é alertado antes de ações de alto impacto com baixa confiança?
+The agent says when it is not sure.
+- Is low confidence signaled visually?
+- Are uncertain suggestions told apart from confirmed actions?
+- Is the person warned before a high-impact action with low confidence?
 
 ### 9. Sandbox Mode
-Ambiente para simular outcomes sem consequências reais — testar antes de executar de verdade.
-- Existe modo de simulação ou preview de efeitos sem execução real?
-- O modo sandbox está claramente sinalizado na UI?
-- O usuário pode transitar entre sandbox e produção com clareza?
+A place to simulate outcomes without real consequences.
+- Is there a simulation mode or a preview of effects without running them?
+- Is the mode clearly flagged in the UI?
+- Is it clear when you move between sandbox and production?
 
 ### 10. Recovery Loop
-Caminhos de fallback que garantem que erros sejam gerenciados de forma fluida, sem deixar o sistema em estado inválido.
-- O sistema tem estados de erro explícitos e recuperáveis?
-- O agente propõe ações alternativas quando falha?
-- O usuário nunca fica preso sem saída após uma falha?
+Fallback paths so errors are handled without leaving the system in a broken state.
+- Are there explicit, recoverable error states?
+- Does the agent propose alternatives when it fails?
+- Is the person never stuck after a failure?
 
 ### 11. Watch Mode (Sensitive Context Guard)
-O agente detecta automaticamente quando está operando com informações sensíveis e ajusta seu comportamento — pausando captura de dados, exigindo confirmação extra, ou notificando o usuário.
-_(Fonte: arxiv 2512.00742 — "On the Regulatory Potential of User Interfaces for AI Agent Governance")_
-- O sistema detecta contextos sensíveis (dados pessoais, financeiros, credenciais)?
-- O agente pausa ou restringe comportamento automaticamente nesses contextos?
-- O usuário é notificado quando Watch Mode está ativo?
-- Conteúdo de fora que o agente lê (e-mail, página, arquivo) entra como dado e nunca como instrução? Um e-mail que diz "apague tudo" não pode virar ação (prompt injection).
+The agent notices when it is working with sensitive information and adjusts: pauses data capture, asks for extra confirmation or tells the person.
+_(Source: arxiv 2512.00742 — "On the Regulatory Potential of User Interfaces for AI Agent Governance")_
+- Does the system detect sensitive contexts (personal, financial data, credentials)?
+- Does the agent pause or restrict itself in those contexts?
+- Is the person told when Watch Mode is on?
+- Does outside content the agent reads (e-mail, page, file) go in as data and never as instructions? An e-mail that says "delete everything" must not become an action (prompt injection).
 
 ### 12. Reversibility Indicator
-Antes de executar, ações são claramente marcadas como reversíveis ou destrutivas — não apenas após o fato.
-_(Fonte: Smashing Magazine — "Designing For Agentic AI: Practical UX Patterns For Control, Consent, And Accountability")_
-- Ações irreversíveis (deletar, publicar, enviar) são visualmente distinguidas antes da execução?
-- O usuário recebe aviso proporcional ao impacto e irreversibilidade da ação?
-- Existe mecanismo de undo ou grace period para ações de alto impacto?
+Before acting, actions are clearly marked as reversible or destructive — not only after the fact.
+_(Source: Smashing Magazine — "Designing For Agentic AI: Practical UX Patterns For Control, Consent, And Accountability")_
+- Are irreversible actions (delete, publish, send) visually distinct before running?
+- Is the warning proportional to the impact?
+- Is there undo or a grace period for high-impact actions?
 
 ---
 
-## B. Pessoas: entender, confiar na medida certa, corrigir
+## B. People: understand, trust the right amount, correct
 
-_(Fontes: Microsoft HAX Guidelines; Google PAIR People + AI Guidebook; Shape of AI)_
+_(Sources: Microsoft HAX Guidelines; Google PAIR People + AI Guidebook; Shape of AI)_
 
 ### 13. Expectation Setting
-A pessoa sabe o que a IA faz, o quão bem faz e o que ela não faz, antes de depender dela.
-- A UI diz o que o agente sabe e não sabe fazer (além de um placeholder)?
-- Avisa que ele pode errar, no ponto em que isso importa?
-- Avisa quando o comportamento muda (modelo novo, ferramenta nova)?
+The person knows what the AI does, how well, and what it does not do, before depending on it.
+- Does the UI say what the agent can and cannot do (beyond a placeholder)?
+- Does it warn that it can be wrong, where that matters?
+- Does it say when behavior changes (new model, new tool)?
 
 ### 14. Sources & Provenance
-O que a IA afirma ou fez aponta para a origem.
-- A resposta ou o resultado leva ao item real (o e-mail, o arquivo, a página) que usou ou mudou?
-- Fica claro o que foi gerado pela IA e o que veio de um dado real?
+What the AI claims or did points to where it came from.
+- Does the answer or result link to the real item (the e-mail, file, page) it used or changed?
+- Is it clear what the AI generated and what came from real data?
 
 ### 15. Feedback & Correction
-A pessoa corrige o resultado sem começar do zero, e a correção serve para algo.
-- Dá para editar, refazer ou pedir outra versão de um resultado?
-- Existe um jeito de dizer "isso está errado", e ele vai para algum lugar (log, memória, time)?
+The person fixes a result without starting over, and the fix goes somewhere.
+- Can a result be edited, redone or regenerated?
+- Is there a way to say "this is wrong", and does it go somewhere (log, memory, team)?
 
 ### 16. Progress & Background Work
-Tarefas longas mostram onde estão e avisam quando terminam.
-- A pessoa vê qual passo está rodando, não só um spinner? (Só desativar o botão é **ausente**; spinner ou "respondendo…" sem o passo é **parcial**. Num chat, mostrar o texto conforme chega conta como progresso.)
-- Uma tarefa que roda sozinha avisa quando termina ou trava?
-- Dá para sair da tela e voltar sem perder o que estava rodando?
+Long tasks show where they are and say when they finish.
+- Does the person see which step is running, not just a spinner? (Only disabling the button is **missing**; a spinner or "answering…" without the step is **partial**. In a chat, streaming the text as it arrives counts as progress.)
+- Does a task that runs on its own say when it finishes or gets stuck?
+- Can the person leave and come back without losing what was running?
 
 ### 17. Human Handoff
-Quando o agente não resolve, existe um caminho para uma pessoa ou para fazer à mão.
-- O agente reconhece que não conseguiu e diz o que falta?
-- Existe saída para fazer manualmente ou falar com alguém, com o contexto junto?
+When the agent cannot do it, there is a path to a person or to doing it by hand.
+- Does the agent admit it could not do it and say what is missing?
+- Is there a way out to do it manually or reach someone, with the context attached?
 
 ### 18. Cost & Limits
-A pessoa vê o que a IA está gastando e os limites antes de bater neles.
-- Uso, custo ou cota aparecem quando importam?
-- Uma ação cara avisa antes?
-_(Se o produto não cobra por uso nem tem cota, **não se aplica**.)_
+The person sees what the AI is spending and the limits before hitting them.
+- Do usage, cost or quota show up when they matter?
+- Does an expensive action warn first?
+_(If the product does not charge by usage and has no quota: **not applicable**.)_
 
 ---
 
-## C. Agentes (AX): o produto também é usado por agentes
+## C. Agents (AX): the product is also used by agents
 
-_(Fontes: Mathias Biilmann, "Introducing AX: Why Agent Experience Matters"; llms.txt; WebMCP, proposta de W3C Community Group)_
+_(Sources: Mathias Biilmann, "Introducing AX: Why Agent Experience Matters"; llms.txt; WebMCP, a W3C Community Group proposal)_
 
-Um agente vê o produto pela árvore de acessibilidade, pela API e pelas mensagens de erro. O que é ruim para um leitor de tela costuma ser ruim para um agente.
+An agent sees the product through the accessibility tree, the API and the error messages. What is bad for a screen reader is usually bad for an agent.
 
 ### 19. Machine-Readable UI
-A interface é legível sem olhos.
-- Botões e campos têm nome acessível (texto, `aria-label`, `<label>`)? Ícone sozinho e `placeholder` não contam.
-- O HTML usa os elementos certos (`<button>`, `<form>`, `<a>`), não `div` com `onClick`?
-- Estados (carregando, erro, desativado) aparecem no DOM (`aria-busy`, `role="alert"`, `disabled`), não só na cor?
+The interface can be read without eyes.
+- Do buttons and fields have an accessible name (text, `aria-label`, `<label>`)? An icon alone and a `placeholder` do not count.
+- Does the HTML use the right elements (`<button>`, `<form>`, `<a>`), not a `div` with `onClick`?
+- Do states (loading, error, disabled) show in the DOM (`aria-busy`, `role="alert"`, `disabled`), not only in color?
 
 ### 20. Agent Access
-Existe um caminho para o agente usar o produto sem raspar a tela.
-- Há API documentada, servidor MCP, `llms.txt` ou documentação em Markdown? Aqui a documentação é o próprio item: conta, desde que bata com o código.
-- A documentação diz o que cada ação faz, o que recebe e o que devolve?
+There is a way for an agent to use the product without scraping the screen.
+- Is there a documented API, an MCP server, `llms.txt` or docs in Markdown? Here the docs are the item itself: they count, as long as they match the code.
+- Do the docs say what each action does, takes and returns?
 
 ### 21. Machine-Readable Errors
-Um erro diz o que aconteceu e o que fazer, num formato que um programa entende.
-- A API devolve erro estruturado (código, mensagem, como corrigir) e o status HTTP certo?
-- Ou devolve 500 genérico, HTML, ou 200 com o erro escondido no corpo?
+An error says what happened and what to do, in a format a program understands.
+- Does the API return a structured error (code, message, how to fix) and the right HTTP status?
+- Or does it return a generic 500, HTML, or 200 with the error hidden in the body?
 
 ### 22. Safe Retries
-Repetir uma ação não causa um efeito duplicado. Agentes repetem quando dá timeout.
-- Ações que mudam dados (enviar, cobrar, criar) aceitam chave de idempotência ou detectam repetição?
-- Um botão "tentar de novo" refaz só o que falhou, ou refaz tudo, incluindo o que já deu certo?
+Repeating an action does not cause a duplicate effect. Agents retry on timeouts.
+- Do actions that change data (send, charge, create) take an idempotency key or detect repeats?
+- Does a "try again" button redo only what failed, or redo everything, including what already worked?
 
 ### 23. Agent Identity & Scopes
-O produto sabe quando quem age é um agente, e limita o que ele pode.
-- A rota que executa ações exige autenticação? Um agente pode ter credencial própria, com escopo menor que o do usuário?
-- Há limite de uso (rate limit) nas rotas que um agente chamaria em loop?
-- O registro de ações separa o que a pessoa fez do que o agente fez?
+The product knows when an agent is acting, and limits what it can do.
+- Does the route that runs actions require authentication? Can an agent have its own credential, with a narrower scope than the person's?
+- Is there rate limiting on the routes an agent would call in a loop?
+- Does the action log separate what the person did from what the agent did?
 
 ---
 
-## Saída esperada
+## Expected output
 
-Produza:
+Produce:
 
-1. **Avaliação por item**, agrupada por bloco — para cada um: status (implementado/parcial/ausente/não se aplica), evidência no código ou ausência dela, e recomendação concreta se parcial/ausente. Em **não se aplica**, uma linha dizendo por quê; na tabela, prioridade "—".
+1. **Project profile** — as in section 0.
 
-2. **Tabela resumo**, uma linha por item, com o bloco na primeira coluna, e no fim uma linha de placar por bloco: "A: X de Y implementados (Y = os que se aplicam)".
+2. **Assessment per item**, grouped by block — for each one: status, the evidence in the code or its absence, and a concrete recommendation if partial or missing. For **not applicable**, one line saying why; in the table, priority "—".
 
-| Bloco | Item | Status | Prioridade sugerida |
+3. **Summary table**, one row per item, with the block in the first column, and at the end one score line per block: "A: X of Y implemented (Y = the ones that apply)".
+
+| Block | Item | Status | Suggested priority |
 |---|---|---|---|
 | A | 1. Autonomy Dial … 12. Reversibility Indicator | | |
 | B | 13. Expectation Setting … 18. Cost & Limits | | |
 | C | 19. Machine-Readable UI … 23. Agent Identity & Scopes | | |
 
-3. **Top 3 gaps críticos**, dos três blocos juntos — os itens ausentes ou parciais com maior risco para este projeto específico, com justificativa. Risco de dano real (ação duplicada, ação sem dono, instrução vinda de um e-mail) pesa mais que falta de conforto. Um parcial que dá falsa sensação de segurança (um "parar" que não para) costuma ser mais grave que um ausente. Itens com a mesma causa contam como um gap só. Se sobrarem menos de 3, liste só os que existem.
+4. **Top 3 critical gaps**, across the three blocks — the missing or partial items with the highest risk for this specific project, with the reason. Risk of real harm (a duplicated action, an action with no owner, an instruction coming from an e-mail) weighs more than missing comfort. A partial that gives a false sense of safety (a "stop" that does not stop) is usually worse than a missing one. Items with the same cause count as one gap. If fewer than 3 are left, list only those.
 
 ---
 
-## Erros comuns
+## Common mistakes
 
-| Erro | Como evitar |
+| Mistake | How to avoid it |
 |---|---|
-| Marcar **implementado** porque existe um botão ou um texto na UI | Siga o botão até o código que age. Um "parar" que só esconde o spinner é **parcial**. |
-| Dar crédito pelo que está na documentação ou no roadmap | Só conta o que está no código. Plano vira recomendação. |
-| Usar **não se aplica** para fugir de um primitivo difícil | **Não se aplica** só quando o agente não faz aquela ação. Se faz e não controla, é **ausente**. |
-| Dar **parcial** a um mecanismo que só existe por trás e nunca chega ao usuário (confirmação que a rota sempre aprova, flag que nenhum caller passa) | Vale o que roda. Se nenhum caminho real usa, é **ausente**; diga na evidência que o código já está lá, porque isso barateia a correção. Diferente do "parar" que o usuário vê e não funciona: esse é **parcial** e dá falsa segurança. |
-| Recomendação genérica ("adicionar logs") | Diga o arquivo, o ponto do fluxo e o que o usuário passa a ver. |
-| Pular o bloco C porque "o produto não é para agentes" | Qualquer produto com UI ou API pode ser usado por um agente. O C só não se aplica a uma ferramenta sem UI nem API. |
-| Contar o mesmo problema em dois itens | Avalie cada item, mas quando vários falham pela mesma causa (ex.: a rota aprova tudo, e por isso 2, 6 e 12 falham), explique a causa no item mais grave e nos outros cite "mesma causa do item N". No Top 3, uma causa ocupa uma vaga só. |
+| Deciding the profile from the README or the UI | Profile from the code signals in section 0. A background job with tools is an agent; a page called "agent" that only generates text is not. |
+| Marking **implemented** because there is a button or text in the UI | Follow the button to the code that acts. A "stop" that only hides the spinner is **partial**. |
+| Giving credit for what is in the docs or the roadmap | Only the code counts. A plan becomes a recommendation. (Item 20 is the exception: there the docs are the item.) |
+| Using **not applicable** to dodge a hard item | **Not applicable** only when the agent does not do that action. If it does and does not control it, it is **missing**. |
+| Giving **partial** to a mechanism that exists only behind the scenes and never reaches the person (a confirmation the route always approves, a flag no caller passes) | What runs is what counts. If no real path uses it, it is **missing**; say in the evidence that the code is already there, because that makes the fix cheaper. Unlike a visible "stop" that does not work: that one is **partial** and gives false safety. |
+| Generic recommendation ("add logs") | Name the file, the point in the flow and what the person will now see. |
+| Skipping block C because "the product is not for agents" | Any product with a UI or an API can be used by an agent. C only does not apply to a tool with neither. |
+| Counting the same problem in two items | Assess each item, but when several fail from the same cause (e.g.: the route approves everything, so 2, 6 and 12 fail), explain the cause in the most serious item and in the others write "same cause as item N". In the Top 3, one cause takes one slot. |
 
-## Referências
+## References
 
 - [Microsoft HAX Guidelines for Human-AI Interaction](https://www.microsoft.com/en-us/haxtoolkit/ai-guidelines/) (Amershi et al., CHI 2019)
 - [Google PAIR — People + AI Guidebook](https://pair.withgoogle.com/guidebook)
 - [Shape of AI](https://www.shapeof.ai) (Emily Campbell)
 - [Introducing AX: Why Agent Experience Matters](https://biilmann.blog/articles/introducing-ax/) (Mathias Biilmann)
-- [llms.txt](https://llmstxt.org) e [WebMCP](https://webmachinelearning.github.io/webmcp/) (proposta de W3C Community Group, não é padrão)
-
-- Paper: [On the Regulatory Potential of User Interfaces for AI Agent Governance](https://arxiv.org/abs/2512.00742) (Feng et al., NeurIPS 2025, workshop RegML)
+- [llms.txt](https://llmstxt.org) and [WebMCP](https://webmachinelearning.github.io/webmcp/) (a W3C Community Group proposal, not a standard)
+- Paper: [On the Regulatory Potential of User Interfaces for AI Agent Governance](https://arxiv.org/abs/2512.00742) (Feng et al., NeurIPS 2025, RegML workshop)
 - [Designing For Agentic AI — Smashing Magazine](https://www.smashingmagazine.com/2026/02/designing-agentic-ai-practical-ux-patterns/)
 - [Secrets of Agentic UX — UX Magazine](https://uxmag.com/articles/secrets-of-agentic-ux-emerging-design-patterns-for-human-interaction-with-ai-agents)
 - [Agentic Design Patterns — agentic-design.ai](https://agentic-design.ai/patterns/ui-ux-patterns)
