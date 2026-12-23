@@ -2,6 +2,7 @@
 name: agentic-ux-audit
 description: "Use when asked to audit or review the UX of a product with AI or an agent, to check whether an agent gives people control, transparency and undo, whether a product is ready to be used by agents (AX, agent experience), or when the user calls /agentic-ux-audit (also 'auditoria de UX agêntica')."
 argument-hint: "[optional focus: control | people | ax, or a flow, e.g.: approval]"
+license: MIT
 metadata:
   author: Iverson Dantas
 ---

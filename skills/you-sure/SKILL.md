@@ -2,6 +2,7 @@
 name: you-sure
 description: "Use when about to deliver a plan, roadmap, recommendation, analysis or next steps ('what's the plan', 'next steps', 'what do you recommend', 'qual o plano', 'próximos passos', 'o que você recomenda'); when the user says 'you sure?', 'are you sure?', 'tem certeza?', 'wait', 'hold on' or 'antes de executar'; or before an irreversible action (delete, push, deploy, overwrite, publish) the user has not explicitly asked for."
 effort: high
+license: MIT
 metadata:
   author: Iverson Dantas
 ---

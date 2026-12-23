@@ -3,6 +3,7 @@ name: next
 description: "Use when the user calls /next or asks what the next phase is, where the project stopped or what is left to do in it."
 argument-hint: "[optional focus, e.g.: backend only]"
 disable-model-invocation: true
+license: MIT
 metadata:
   author: Iverson Dantas
 ---
