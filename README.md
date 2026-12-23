@@ -7,7 +7,7 @@ Open source, licença MIT: pode usar, copiar e adaptar, mantendo o crédito.
 | Skill | Para que serve |
 |---|---|
 | [you-sure](skills/you-sure) | Revisa um plano ou recomendação antes de entregar e calcula a confiança a partir de evidência. Roda sozinha em planos, em "tem certeza?" e antes de ações sem volta. |
-| [agentic-ux-audit](skills/agentic-ux-audit) | Audita se um produto com agente de IA dá controle, transparência e reversão ao usuário, em 12 primitivos. |
+| [agentic-ux-audit](skills/agentic-ux-audit) | Audita a UX de um produto com IA em 23 itens e três blocos: controle (o agente respeita a pessoa?), pessoas (ela entende, confia na medida certa e corrige?) e agentes (AX: um agente externo consegue usar o produto?). |
 | [next](skills/next) | Lê o projeto e o roadmap e diz qual é a próxima fase, separando o que funciona do que só existe no código. |
 | [lazy-code](skills/lazy-code) | Faz a menor mudança completa: sem abstração, dependência ou código "para depois". |
 | [code-review-seguro](skills/code-review-seguro) | Revisa um diff antes de subir: bug, segurança, escala e teste, com veredito. |
