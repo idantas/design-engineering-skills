@@ -1,6 +1,8 @@
-# Skills do Iverson
+# Design Engineering Skills
 
-Skills para agentes de código (Claude Code, Codex, Cursor) que eu uso no dia a dia. Cada pasta em `skills/` é uma skill completa.
+Skills de design engineering para agentes de código (Claude Code, Codex, Cursor): planejar, auditar a UX de produtos com agente, escrever código enxuto e revisar antes de subir. São as que eu uso no dia a dia. Cada pasta em `skills/` é uma skill completa.
+
+Open source, licença MIT: pode usar, copiar e adaptar, mantendo o crédito.
 
 | Skill | Para que serve |
 |---|---|
@@ -15,8 +17,8 @@ Skills para agentes de código (Claude Code, Codex, Cursor) que eu uso no dia a 
 Claude Code, só para você:
 
 ```bash
-git clone https://github.com/idantas/skills.git
-cp -R skills/skills/you-sure ~/.claude/skills/
+git clone https://github.com/idantas/design-engineering-skills.git
+cp -R design-engineering-skills/skills/you-sure ~/.claude/skills/
 ```
 
 Troque `you-sure` pela skill que quiser. Para um projeto só, copie para `.claude/skills/` dentro dele. No Codex e no Cursor, use a pasta de skills de cada um.
