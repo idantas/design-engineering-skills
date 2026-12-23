@@ -25,6 +25,17 @@ cp -R design-engineering-skills/skills/you-sure ~/.claude/skills/
 
 Replace `you-sure` with the skill you want. For a single project, copy it into `.claude/skills/` inside it. In Codex and Cursor, use each one's skills folder.
 
+Optional shortcut in Claude Code: type `/ux-audit` instead of `/agentic-ux-audit`. Create `~/.claude/commands/ux-audit.md` with:
+
+```markdown
+---
+description: Short alias for the agentic-ux-audit skill
+---
+Use the agentic-ux-audit skill. Focus: $ARGUMENTS
+```
+
+Then `/ux-audit` runs the full audit, and `/ux-audit ax` (or `control`, `people`) runs one block.
+
 ## License
 
 MIT, in `LICENSE`. `lazy-code` and `safe-code-review` are adaptations of [Ponytail](https://github.com/DietrichGebert/ponytail), by DietrichGebert, also MIT: each one carries the original license in its own folder.
