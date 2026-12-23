@@ -9,7 +9,7 @@ Open source, MIT license: use, copy and adapt them, keeping the credit.
 | Skill | What it is for |
 |---|---|
 | [you-sure](skills/you-sure) | Reviews a plan or recommendation before delivering it and computes confidence from evidence. Runs on its own for plans, on "are you sure?" and before irreversible actions. |
-| [agentic-ux-audit](skills/agentic-ux-audit) | Finds the agent in the code and audits the UX of a product with AI in 23 items and three blocks: control (does the agent respect the person?), people (do they understand it, trust it the right amount and correct it?) and agents (AX: can an outside agent use the product?). |
+| [agentic-ux-audit](skills/agentic-ux-audit) | Finds the agent in the code and audits the UX of a product with AI in 23 items and three blocks: control (does the agent respect the person?), people (do they understand it, trust it the right amount and correct it?) and agents (AX: can an outside agent use the product?). Also points out improvement opportunities grounded in the code. Shows the Top 3 in the chat and saves the full report, with paste-ready fixes for your agent, to `docs/ux-audit-<date>.md`. |
 | [next](skills/next) | Reads the project and the roadmap and says what the next phase is, separating what works from what only exists in the code. |
 | [lazy-code](skills/lazy-code) | Makes the smallest complete change: no abstraction, dependency or "for later" code. |
 | [safe-code-review](skills/safe-code-review) | Reviews a diff before pushing: bugs, security, scale and tests, with a verdict. Formerly `code-review-seguro`. |

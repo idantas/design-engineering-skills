@@ -50,7 +50,7 @@ Then classify, from the strongest signal found:
 | **Agent that acts** | tools that write, a loop, or a run without a person | A · B · C. A run without a person makes the Stop Button, Audit Log and Permission Scoping weigh more |
 | **Several agents** | agents that call other agents | A · B · C, and check that permissions and logs follow each handoff |
 
-Start the report with a **Project profile** section: the profile, the signals with file and line, and every place the agent runs (UI, API route, job). When a signal points to an opportunity (section 5 of the output), mark it right there with "↗ opportunity N", so the reader sees why it matters. A model call with tools in a background job is an agent even if the UI shows none. A UI that says "agent" but only calls a model for text is text only.
+Start the report with a **Project profile** section: the profile, the signals with file and line, and every place the agent runs (UI, API route, job). When a signal points to an opportunity (section 4 of the output), mark it right there with "↗ opportunity N", so the reader sees why it matters. A model call with tools in a background job is an agent even if the UI shows none. A UI that says "agent" but only calls a model for text is text only.
 
 In a large project, start from what the profile found: where the agent is called, the tools it gets, the chat and approval UI, and what is saved as memory or logs. Do not read the whole repository.
 
@@ -211,34 +211,54 @@ The product knows when an agent is acting, and limits what it can do.
 
 ## Expected output
 
-Produce:
+The audit is delivered in three levels, so the person sees what matters first and goes deeper only if they want.
+
+**Save the full report to a file.** Use `docs/ux-audit-YYYY-MM-DD.md` (today's date) if the project has a `docs/` folder, otherwise `ux-audit-YYYY-MM-DD.md` at the root. If that file already exists, add `-2`, `-3`: never overwrite an earlier audit. The file is the only thing the audit writes; it never changes code. If an earlier audit file exists, read it and add one line per block to the scores: "A: 0% → 45% since 2026-12-01".
+
+**Level 1, in the chat — fits on one screen (about 250 words):**
+- If any gap is critical and can cause harm now (money, data, messages sent), the first line says what to do before anything else (e.g. "Pause the job in `jobs/index.ts` until gap 1 is fixed").
+- The profile in one line, with where the agent runs.
+- The score line per block.
+- The Top 3, one line each: the problem, the items, the main file.
+- The opportunity titles, one line each.
+- The path of the saved file.
+- A short menu: "Want to see: (a) the table of the 23 items, (b) the details of a gap, (c) the blocks for your agent?"
+
+**Level 2, on request:** show the part asked for from the file (sections 2 to 4 below). Do not audit again.
+
+**Level 3, on request:** the blocks for the agent (section 5). For gaps outside the Top 3 or for opportunities, write the block when asked and add it to the file.
+
+Keep each part short; each fact appears once. The file holds, in this order:
 
 1. **Project profile** — as in section 0.
 
-2. **Assessment per item**, grouped by block — for each one: status and the evidence in the code or its absence. Then:
-   - **partial** or **missing**: always a concrete recommendation (→ file, point in the flow, what the person will now see).
-   - **implemented**: a recommendation only when the evidence shows a clear next step worth it; otherwise none.
-   - **not applicable**: one line saying why; in the table, priority "—".
+2. **Status table** — one row per item, the 23 in one table, never repeated elsewhere:
 
-3. **Summary table**, one row per item, with the block in the first column, and at the end one score line per block with the percentage: "A: X of Y implemented (Z%) · P partial" (Y = the ones that apply; Z = X ÷ Y, rounded).
+| Block | Item | Status | Priority | Evidence → next step |
+|---|---|---|---|---|
+| A | 1. Autonomy Dial … 12. Reversibility Indicator | | | |
+| B | 13. Expectation Setting … 18. Cost & Limits | | | |
+| C | 19. Machine-Readable UI … 23. Agent Identity & Scopes | | | |
 
-| Block | Item | Status | Suggested priority |
-|---|---|---|---|
-| A | 1. Autonomy Dial … 12. Reversibility Indicator | | |
-| B | 13. Expectation Setting … 18. Cost & Limits | | |
-| C | 19. Machine-Readable UI … 23. Agent Identity & Scopes | | |
+   The last cell is one short line, up to about 15 words: the evidence (file:line or what is absent) and, after "→", the next step.
+   - **partial** or **missing** with priority medium or low: the next step goes here, concrete (file, what changes).
+   - **partial** or **missing** with priority critical or high: the evidence and "→ gap N" (section 3).
+   - **implemented**: a next step only when the evidence shows a clear one worth doing; otherwise only the evidence.
+   - **not applicable**: why, in a few words; priority "—".
 
-4. **Top 3 critical gaps**, across the three blocks — the missing or partial items with the highest risk for this specific project, with the reason. Risk of real harm (a duplicated action, an action with no owner, an instruction coming from an e-mail) weighs more than missing comfort. A partial that gives a false sense of safety (a "stop" that does not stop) is usually worse than a missing one. Items with the same cause count as one gap. If fewer than 3 are left, list only those.
+   Below the table, one score line per block: "A: X of Y implemented (Z%) · P partial" (Y = the ones that apply; Z = X ÷ Y, rounded).
 
-5. **Opportunities** — up to 5 improvements the 23 items do not ask for, but the profile and the code show would make the product better for people or for agents. They are not failures: they are what the product could do next. Look for them in what the profile found:
+3. **Gaps to fix first** — the critical and high items, **grouped by cause**: one gap per cause, listing its items ("Items 2, 6, 12: the refund has no approval"). Order by risk; the first three are the **Top 3**. Each Top 3 gap gets up to 4 lines: what can go wrong, the evidence, and one recommendation that covers all its items (→ file, point in the flow, what the person will now see). Every other gap gets one line: the problem, the evidence and the fix. Risk of real harm (a duplicated action, an action with no owner, an instruction coming from an e-mail) weighs more than missing comfort. A partial that gives a false sense of safety (a "stop" that does not stop) is usually worse than a missing one.
+
+4. **Opportunities** — up to 5 improvements the 23 items do not ask for, but the profile and the code show would make the product better for people or for agents. They are not failures: they are what the product could do next. Look for them in what the profile found:
    - **Tools:** what the agent can only read but the people would benefit from it doing (with confirmation), and the other way round.
    - **Learning from use:** what the product already sees and throws away — a search with no result, a question the agent could not answer, a correction the person made, a note marked wrong. Saving it turns into better answers, content to write, or a list for the team.
    - **Signals already in the code** that never reach the screen (a confidence score, a reason, a source).
    - **Agents as users:** a way in for outside agents that the existing code makes cheap (the API exists, only the docs or an MCP server are missing).
 
-   Each opportunity, in a few lines: **what** · **evidence** (file:line of what exists today) · **why it is worth it** for this product · **effort** (small / medium / large). Check the project's plans and docs first: if it is already planned, say so and point to the file. No generic ideas ("add AI analytics"): without evidence in the code, leave it out.
+   Each opportunity in up to 2 lines: **what** · **evidence** (file:line of what exists today) · **why it is worth it** for this product · **effort** (small / medium / large). Check the project's plans and docs first: if it is already planned, say so and point to the file. No generic ideas ("add AI analytics"): without evidence in the code, leave it out.
 
-6. **For your agent** — one block per Top 3 gap and per opportunity worth doing, ready to paste into the user's coding agent. Each block names the files, says what to change, what must not change, and how to check it worked (a test, a command, what to see on screen). Written in the user's language, as an instruction, not as a report.
+5. **For your agent** — one block per Top 3 gap, ready to paste into the user's coding agent. Each block, up to 8 lines, names the files, says what to change, what must not change, and how to check it worked (a test, a command, what to see on screen). It does not repeat the explanation from section 3. Written in the user's language, as an instruction, not as a report. Only the Top 3 go in the file at first; the others are written when asked (level 3).
 
 ---
 
@@ -255,7 +275,8 @@ Produce:
 | Listing an opportunity because it is a good idea in general | An opportunity needs evidence in this code (what exists today and is wasted or one step away). Otherwise it is a guess. |
 | An opportunity that repeats a gap | If one of the 23 items already covers it, it goes there. Opportunities are what the items do not ask for. |
 | Skipping block C because "the product is not for agents" | Any product with a UI or an API can be used by an agent. C only does not apply to a tool with neither. |
-| Counting the same problem in two items | Assess each item, but when several fail from the same cause (e.g.: the route approves everything, so 2, 6 and 12 fail), explain the cause in the most serious item and in the others write "same cause as item N". In the Top 3, one cause takes one slot. |
+| Counting the same problem in two items | Each item gets its row, but when several fail from the same cause (e.g.: the route approves everything, so 2, 6 and 12 fail), they are one gap in section 3, with one explanation and one recommendation. In the Top 3, one cause takes one slot. |
+| Repeating the same fact in several sections | The table holds status and evidence; section 3 explains only the critical and high gaps; the blocks for the agent do not repeat the explanation. |
 
 ## References
 
