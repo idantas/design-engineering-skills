@@ -22,7 +22,7 @@ Look, in this order, and use the first one that has phases, milestones or goals:
 3. `docs/` (plans and specs)
 4. `README.md`
 
-No roadmap in any of them: say so in one line, build a picture of the current state from the code and git, and ask what the goal is before proposing a phase. Do not invent a roadmap.
+No roadmap in any of them: say so in one line, build a picture of the current state from the code and git, and ask what the goal is before proposing a phase. Do not invent a roadmap. In the answer, keep the status part of the format (Complete, Halfway, Not started, grouped by feature found in the code) and replace the next phase with the question.
 
 ## 2. Audit the code
 
@@ -42,7 +42,7 @@ For each milestone of the current phase and the earlier ones, check in the code 
 
 - Which milestones of the current phase are complete?
 - Which are halfway (the skeleton exists, the logic is missing)?
-- Which one is next?
+- Which one is next? If the current phase is not complete, the next phase is finishing it. A milestone of an earlier phase that the code does not confirm goes into Halfway with its phase name, and counts as work for the next phase.
 
 ## 5. Answer in this format
 
@@ -78,5 +78,5 @@ For each milestone of the current phase and the earlier ones, check in the code 
 ## Rules
 
 - Be honest about what is a skeleton and what works.
-- If the working tree is not clean, or there are commits not pushed, say so before the plan.
+- If the working tree is not clean, or there are commits not pushed, say so at the top of the answer, right after the title.
 - Do not implement anything. If the user wants to start the phase, the next step is to design the solution before coding (for example, with the `brainstorming` skill).
