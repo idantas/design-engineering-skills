@@ -7,7 +7,9 @@ metadata:
   based-on: "ponytail-review, by DietrichGebert (https://github.com/DietrichGebert/ponytail), commit 5ddd8bd, MIT license"
 ---
 
-> Adapted from the `ponytail-review` skill by DietrichGebert (https://github.com/DietrichGebert/ponytail), MIT license. The license is in `LICENSE`. What changed is in `README.md`.
+> Adapted from the `ponytail-review` skill by DietrichGebert (https://github.com/DietrichGebert/ponytail), MIT license. What changed is in `README.md`.
+>
+> Copyright (c) 2026 DietrichGebert. Modifications copyright (c) 2026 Iverson Dantas. MIT license, full text in `LICENSE`.
 
 Review the change like the senior dev who gets woken up when it breaks.
 Order of importance: correct, safe, holds the load, tested, fast, lean.

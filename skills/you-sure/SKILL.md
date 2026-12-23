@@ -113,3 +113,7 @@ For a quick plan with nothing to verify, the table still appears — short rows 
 | Manufacturing risks to look thorough | No real risk → say so; the numbers will show High |
 | Stopping after round 1 with rubric < 4.5 ("I applied the fixes, didn't run round 2") | Unfixed rubric = rule not met → next round with a NEW reviewer, up to 3 |
 | Looping forever | Max 3 rounds, then report what is open |
+
+---
+
+Copyright (c) 2026 Iverson Dantas. MIT license, full text in `LICENSE`.

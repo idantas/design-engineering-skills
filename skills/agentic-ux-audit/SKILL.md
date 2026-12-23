@@ -290,3 +290,7 @@ Keep each part short; each fact appears once. The file holds, in this order:
 - [Designing For Agentic AI — Smashing Magazine](https://www.smashingmagazine.com/2026/02/designing-agentic-ai-practical-ux-patterns/)
 - [Secrets of Agentic UX — UX Magazine](https://uxmag.com/articles/secrets-of-agentic-ux-emerging-design-patterns-for-human-interaction-with-ai-agents)
 - [Agentic Design Patterns — agentic-design.ai](https://agentic-design.ai/patterns/ui-ux-patterns)
+
+---
+
+Copyright (c) 2026 Iverson Dantas. MIT license, full text in `LICENSE`.

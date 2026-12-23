@@ -81,3 +81,7 @@ For each milestone of the current phase and the earlier ones, check in the code 
 - Be honest about what is a skeleton and what works.
 - If the working tree is not clean, or there are commits not pushed, say so at the top of the answer, right after the title.
 - Do not implement anything. If the user wants to start the phase, the next step is to design the solution before coding (for example, with the `brainstorming` skill).
+
+---
+
+Copyright (c) 2026 Iverson Dantas. MIT license, full text in `LICENSE`.
