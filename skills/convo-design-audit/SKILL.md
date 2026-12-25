@@ -31,7 +31,7 @@ Introduction · Orientation (questions and options) · Action · Guidance and cl
 
 **Always:**
 1. Is the first line the answer or the request? (Hall, Ch.4)
-2. Is anything missing for the person to act? Is there anything extra? (Grice, quantity)
+2. Is anything missing for the person to act? Is there anything extra? Does it fit a glance and make sense from the first two lines, with only what the person needs to know? (Grice, quantity; Hall, Ch.1 and Ch.4; Maeda, Law 4)
 3. Does every statement of fact have a source; without a source, does it become "I don't know"? (Grice, quality; ai-era)
 4. One question at a time, the one that cuts the most paths first? (Hall, Ch.3; ai-era)
 5. Does it suggest instead of command, without "obviously", "simply", "oops" (or their equivalents in the product's language), self-praise, third person? (Lakoff; banned words)
@@ -45,7 +45,7 @@ Introduction · Orientation (questions and options) · Action · Guidance and cl
 11. Error / "I don't know": does it say what happened, about what, and what to try? Clarity, then comfort? Is there a path to a human?
 12. Voice: is it clear whose turn it is? Do code, list and number also go to the screen? Can it be interrupted?
 13. Generated answer: if it is cut off halfway, is what arrived safe? (ai-era, streaming)
-14. Is personal data requested with the reason said on the spot?
+14. Is personal data requested with the reason said on the spot, as a benefit to the person in a few words, and only when the request changes what they get? A low-risk request (a name to greet them) needs no reason; explaining a system rule is extra load. (ai-era, Privacy)
 
 **About the review itself:**
 15. Does every suggested change use only what the system does today? If it requires a new feature, mark it **[new feature]**.
