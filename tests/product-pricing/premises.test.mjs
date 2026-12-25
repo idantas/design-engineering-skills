@@ -122,3 +122,7 @@ test('legacy owner living cost becomes goal_monthly', () => {
   raw.owner = { living_cost_monthly: { v: 4000, src: 'estimado' } };
   assert.equal(loadPremises(raw).scenarios.provavel.goal_monthly, 4000);
 });
+
+test('reference goals must be plain numbers', () => {
+  const raw = example(); raw.reference_goals = [1000, 'two']; fails(raw, 'reference_goals');
+});

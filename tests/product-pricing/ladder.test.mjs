@@ -92,3 +92,8 @@ test('blended margin is weighted by revenue, not by share', () => {
   assert.ok(Math.abs(step(l, 1).value - 887.8 / 909) < 1e-9);
   assert.equal(step(l, 1).pass, true);
 });
+
+test('reference goals follow the amounts offered to the owner', () => {
+  const l = run((r) => { delete r.goal_monthly; r.reference_goals = [1000, 2000]; });
+  assert.deepEqual(step(l, 4).references, [{ goal: 1000, customers_needed: 61 }, { goal: 2000, customers_needed: 88 }]);
+});

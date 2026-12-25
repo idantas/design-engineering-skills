@@ -5,11 +5,11 @@ const T = {
   en: { title: 'Payback', sub: 'Cumulative result per month (owner payback)', month: 'Month', breakeven: 'pays back in month',
     never: 'does not pay back in the horizon', ladder: 'Profitability ladder', step: 'Step', pass: 'Passes', value: 'Value',
     customers: 'Customers needed', reached: 'Reached in month', yes: 'yes', no: 'no', table: 'Cumulative result by month',
-    names: { gross_margin: '1. Gross margin', cac_payback: '2. CAC payback (months)', pays_monthly: '3. Pays for itself every month', goal: '4. Reaches the monthly goal' }, noGoal: 'no goal; customers for' },
+    names: { gross_margin: '1. Gross margin', cac_payback: '2. CAC payback (months)', pays_monthly: '3. Monthly profit ≥ 0', goal: '4. Reaches the monthly goal' }, noGoal: 'no goal; customers for', lastProfit: 'profit in the last month' },
   pt: { title: 'Payback', sub: 'Resultado acumulado por mês (payback do dono)', month: 'Mês', breakeven: 'se paga no mês',
     never: 'não se paga no horizonte', ladder: 'Escada de rentabilidade', step: 'Degrau', pass: 'Passa', value: 'Valor',
     customers: 'Clientes necessários', reached: 'Chega no mês', yes: 'sim', no: 'não', table: 'Resultado acumulado por mês',
-    names: { gross_margin: '1. Margem bruta', cac_payback: '2. Payback do CAC (meses)', pays_monthly: '3. Se paga todo mês', goal: '4. Deixa a meta mensal' }, noGoal: 'sem meta; clientes para' },
+    names: { gross_margin: '1. Margem bruta', cac_payback: '2. Payback do CAC (meses)', pays_monthly: '3. Lucro no mês ≥ 0', goal: '4. Deixa a meta mensal' }, noGoal: 'sem meta; clientes para', lastProfit: 'lucro do último mês' },
 };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -62,7 +62,7 @@ export function renderHtml({ product, currency = 'BRL', lang = 'en', scenarios }
 
   const fmt = s => s.name === 'gross_margin' ? `${num.format(s.value * 100)}%` : s.name === 'cac_payback' ? (s.value ?? '—') : esc(money.format(s.value));
   const ladders = names.map(n => `<h3>${esc(n)}</h3><table><thead><tr><th>${t.step}</th><th>${t.pass}</th><th>${t.value}</th><th>${t.customers}</th><th>${t.reached}</th></tr></thead><tbody>${
-    scenarios[n].ladder.map(s => `<tr><td>${t.names[s.name] ?? esc(s.name)}</td><td>${s.pass ? t.yes : t.no}</td><td>${fmt(s)}</td><td>${s.references ? `${t.noGoal} ${s.references.map(r => `${esc(money.format(r.goal))}: ${r.customers_needed ?? '—'}`).join(' · ')}` : s.customers_needed ?? (s.reason ? esc(s.reason) : '—')}</td><td>${s.reached_month ?? '—'}</td></tr>`).join('')
+    scenarios[n].ladder.map(s => `<tr><td>${t.names[s.name] ?? esc(s.name)}</td><td>${s.reason === 'no goal' ? '—' : s.pass ? t.yes : t.no}</td><td>${fmt(s)}</td><td>${s.references ? `${t.noGoal} ${s.references.map(r => `${esc(money.format(r.goal))}: ${r.customers_needed ?? '—'}`).join(' · ')} (${t.lastProfit}: ${esc(money.format(s.profit_last_month))})` : s.customers_needed ?? (s.reason ? esc(s.reason) : '—')}</td><td>${s.reached_month ?? '—'}</td></tr>`).join('')
   }</tbody></table>`).join('');
 
   const rows = Array.from({ length: horizon }, (_, i) => `<tr><td>${i + 1}</td>${names.map(n => `<td>${esc(money.format(scenarios[n].business.months[i]?.cumulative ?? 0))}</td>`).join('')}</tr>`).join('');

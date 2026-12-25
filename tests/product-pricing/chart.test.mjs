@@ -43,3 +43,17 @@ test('without a goal the ladder shows the reference goals', () => {
   for (const n of ['170', '307', '581']) assert.ok(html.includes(n), n);
   assert.ok(html.includes('Deixa a meta'));
 });
+
+test('without a goal step 4 is not a verdict and shows the last month profit', () => {
+  const raw = example(); delete raw.goal_monthly;
+  const html = renderHtml({ ...input(undefined, raw), lang: 'pt' });
+  const row = html.split('<tr>').find(r => r.includes('Deixa a meta'));
+  assert.ok(!row.includes('>não<'), row);
+  assert.ok(row.includes('sem meta; clientes para'));
+  assert.ok(row.includes('lucro do último mês'));
+});
+
+test('step 3 says it is the monthly profit, not the cumulative payback', () => {
+  const html = renderHtml({ ...input(), lang: 'pt' });
+  assert.ok(html.includes('3. Lucro no mês ≥ 0'));
+});

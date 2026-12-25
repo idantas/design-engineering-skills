@@ -64,7 +64,7 @@ After the search and your own recommendation, stop once and let the owner choose
 
 **Call 2, the market and the goal:**
 - **Currencies, multiple choice.** Suggest from the product and its owner (where the customers are, the site's language, the payment provider) and from the opportunity (a market where comparables charge more or competition is thin). Each currency chosen gets its own premises file and its own run: fees, tax and CAC change with the market. An exchange rate is `estimado`.
-- **Monthly goal:** "How much must the product leave per month to be worth it?" Offer 3 round amounts in the product's currency that fit its size (e.g. 5k, 10k, 20k) and **"Don't know yet"**, none marked recommended. Do not ask about partners, pay splits or living cost: many owners don't know them, and the product may belong to a company. The answer goes in `goal_monthly`; "Don't know yet" leaves it out.
+- **Monthly goal:** "How much must the product leave per month to be worth it?" Offer 3 round amounts in the product's currency that fit its size (e.g. 5k, 10k, 20k) and **"Don't know yet"**, none marked recommended. Do not ask about partners, pay splits or living cost: many owners don't know them, and the product may belong to a company. The answer goes in `goal_monthly`; "Don't know yet" leaves it out. Write the amounts you offered in `reference_goals` (plain numbers, e.g. `[5000, 10000, 20000]`).
 
 Skip a question the owner already answered in the request. Do not stop again after this. A question left unanswered takes your suggestion, marked `estimado`; an unanswered goal is left out (never invent one).
 
@@ -90,8 +90,8 @@ The script returns four steps per scenario. Report how far each scenario climbs 
 
 1. **Gross margin** ≥ threshold (default: 45% for AI products, ICONIQ 2026; 76% for software, Benchmarkit 2026).
 2. **CAC payback** ≤ 12 months, counting only the customers still there each month (churn).
-3. **Pays for itself every month**: the month's profit, after the fixed cost and the spend to keep acquiring customers at the scenario's pace, is zero or more.
-4. **Reaches the monthly goal**: the same profit reaches `goal_monthly`. Without a goal, the script returns `reason: "no goal"`, the profit of the last month (`profit_last_month`) and the customers needed for 5k, 10k and 20k (`references`): report those instead of a verdict, so the owner can pick a goal from the numbers.
+3. **Monthly profit ≥ 0**: the month's profit (not the cumulative result: that is "the operation pays for itself"), after the fixed cost and the spend to keep acquiring customers at the scenario's pace, is zero or more.
+4. **Reaches the monthly goal**: the same profit reaches `goal_monthly`. Without a goal, the script returns `reason: "no goal"`, the profit of the last month (`profit_last_month`) and the customers needed for each amount in `reference_goals` (`references`; 5k, 10k and 20k when absent): report those instead of a verdict, so the owner can pick a goal from the numbers.
 
 ## 7. Deliver in three levels
 
@@ -103,7 +103,7 @@ Price: <model and price>
 Why: <value to the customer> · <a comparable and its price> · margin <%>, you earn <amount>/customer/month
 Payback per customer: pays back its acquisition cost in <n> months
 The operation pays for itself: month <n> likely · <n> pessimistic · <n> optimistic
-How far it goes: <ladder steps reached in the likely scenario, with how many customers; without a goal: profit in the last month and customers for 5k · 10k · 20k>
+How far it goes: <ladder steps reached in the likely scenario, with how many customers; without a goal: profit in the last month and customers for each reference goal>
 Alternatives: (a) <model, price, when it wins>  (b) <…>
 Reforge: Scale <…> · What <…> · Amount <…> · When <…>
 Before charging: <the one risk that blocks selling, if any>

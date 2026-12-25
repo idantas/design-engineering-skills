@@ -38,6 +38,11 @@ function unwrap(node, path, sources, key = '') {
     sources.push({ path, v: node.v, src: node.src, ref: node.ref ?? null });
     return node.v;
   }
+  // The amounts offered to the owner as monthly goals: product decisions, written as plain numbers.
+  if (key === 'reference_goals') {
+    if (!Array.isArray(node) || !node.every(x => typeof x === 'number' && Number.isFinite(x) && x >= 0)) throw new PremiseError(path, 'reference_goals must be a list of plain numbers');
+    return node;
+  }
   if (Array.isArray(node)) return node.map((x, i) => unwrap(x, `${path}[${i}]`, sources));
   if (isObject(node)) {
     const out = {};

@@ -151,7 +151,7 @@ export function ladder(p, unit, business) {
   const goal = typeof p.goal_monthly === 'number'
     ? { ...climb(4, 'goal', p.goal_monthly), profit_last_month }
     : { step: 4, name: 'goal', pass: false, value: avg, threshold: null, customers_needed: null, reached_month: null, reason: 'no goal', profit_last_month,
-        references: REFERENCE_GOALS.map(g => ({ goal: g, customers_needed: need(g) })) };
+        references: (p.reference_goals ?? REFERENCE_GOALS).map(g => ({ goal: g, customers_needed: need(g) })) };
 
   return [
     { step: 1, name: 'gross_margin', pass: margin >= marginMin, value: margin, threshold: marginMin },
