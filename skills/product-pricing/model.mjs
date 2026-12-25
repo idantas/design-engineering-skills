@@ -146,6 +146,7 @@ export function ladder(p, unit, business) {
     { step: 1, name: 'gross_margin', pass: margin >= marginMin, value: margin, threshold: marginMin },
     { step: 2, name: 'cac_payback', pass: worstPayback !== null && worstPayback <= paybackMax, value: worstPayback, threshold: paybackMax },
     climb(3, 'ramen', fixed + (o.living_cost_monthly ?? 0)),
-    climb(4, 'default_alive', fixed + (o.market_hourly_rate ?? 0) * (o.hours_per_month ?? 0)),
+    // The owner's pay is at least their living cost, so step 4 never sits below step 3.
+    climb(4, 'default_alive', fixed + Math.max(o.living_cost_monthly ?? 0, (o.market_hourly_rate ?? 0) * (o.hours_per_month ?? 0))),
   ];
 }

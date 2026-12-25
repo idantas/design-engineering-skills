@@ -49,3 +49,10 @@ test('negative contribution: no customer count, no Infinity or NaN', () => {
   assert.equal(step(l, 2).pass, false);
   assert.ok(!/Infinity|NaN/.test(JSON.stringify(l)));
 });
+
+test('default alive never needs fewer customers than ramen', () => {
+  // living cost 3000 > market hours 20 × 100 = 2000: step 4 must still cover the living cost
+  const l = run((r, P) => { r.owner.hours_per_month = P(20); });
+  assert.equal(step(l, 3).customers_needed, 88);
+  assert.equal(step(l, 4).customers_needed, 88);
+});
