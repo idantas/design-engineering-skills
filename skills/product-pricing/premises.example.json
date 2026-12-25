@@ -1,0 +1,42 @@
+{
+  "product": "Example AI assistant",
+  "currency": "BRL",
+  "lang": "en",
+  "horizon_months": 12,
+  "plans": [
+    { "id": "solo", "model": "subscription", "share": { "v": 1, "src": "estimado" },
+      "price": { "v": 50, "src": "estimado", "ref": "own recommendation" } }
+  ],
+  "costs": {
+    "tax_pct": { "v": 0.10, "src": "benchmark", "ref": "tax regime of the product's country, link + date" },
+    "payment_fee_pct": { "v": 0.02, "src": "benchmark", "ref": "payment provider price page, link + date" },
+    "payment_fee_fixed": { "v": 0.5, "src": "benchmark" },
+    "variable_per_unit": { "v": 0.01, "src": "medido", "ref": "cost per AI call from logs or spend panel" },
+    "units_per_customer_month": { "v": 300, "src": "estimado" },
+    "support_hours_per_customer_month": { "v": 0.1, "src": "estimado" },
+    "support_hourly_rate": { "v": 40, "src": "estimado" },
+    "fixed_monthly": { "v": 200, "src": "medido", "ref": "hosting + tools" },
+    "initial_investment": { "v": 0, "src": "estimado" }
+  },
+  "acquisition": {
+    "cac": { "v": 100, "src": "estimado" },
+    "free_months": { "v": 0, "src": "estimado" },
+    "founder_spots": { "v": 0, "src": "estimado" },
+    "founder_price": { "v": 0, "src": "estimado" },
+    "referrals_per_customer": { "v": 0, "src": "estimado" },
+    "referral_discount_pct": { "v": 0.1, "src": "estimado" },
+    "referral_cap_pct": { "v": 0.15, "src": "estimado" }
+  },
+  "churn_monthly": { "v": 0.1, "src": "estimado" },
+  "owner": {
+    "living_cost_monthly": { "v": 3000, "src": "estimado" },
+    "market_hourly_rate": { "v": 100, "src": "estimado" },
+    "hours_per_month": { "v": 80, "src": "estimado" }
+  },
+  "thresholds": {},
+  "scenarios": {
+    "pessimista": { "new_customers_per_month": { "v": 5, "src": "estimado" }, "churn_monthly": { "v": 0.15, "src": "estimado" } },
+    "provavel": { "new_customers_per_month": { "v": 10, "src": "estimado" } },
+    "otimista": { "new_customers_per_month": { "v": 20, "src": "estimado" } }
+  }
+}
