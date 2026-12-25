@@ -89,7 +89,7 @@ test('update window may be a plain number (a product decision, not an estimate)'
 });
 
 test('currency symbols become ISO codes', () => {
-  for (const [given, code] of [['R$', 'BRL'], ['US$', 'USD'], ['€', 'EUR'], ['$', 'USD'], ['usd', 'USD'], ['BRL', 'BRL']]) {
+  for (const [given, code] of [['R$', 'BRL'], ['US$', 'USD'], ['€', 'EUR'], ['usd', 'USD'], ['BRL', 'BRL']]) {
     const raw = example(); raw.currency = given;
     assert.equal(loadPremises(raw).currency, code, given);
   }
@@ -102,4 +102,8 @@ test('missing currency defaults to BRL', () => {
 
 test('unknown currency names the field', () => {
   const raw = example(); raw.currency = 'reais'; fails(raw, 'currency');
+});
+
+test('a bare $ is ambiguous and names the field', () => {
+  const raw = example(); raw.currency = '$'; fails(raw, 'currency');
 });

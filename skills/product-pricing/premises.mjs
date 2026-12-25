@@ -20,7 +20,7 @@ export class PremiseError extends Error {
   }
 }
 
-const SYMBOLS = { 'R$': 'BRL', 'US$': 'USD', '$': 'USD', '€': 'EUR', '£': 'GBP' };
+const SYMBOLS = { 'R$': 'BRL', 'US$': 'USD', '€': 'EUR', '£': 'GBP' };
 
 // Accepts an ISO code (BRL, usd) or a common symbol (R$, US$, €); returns the ISO code.
 function currencyCode(given = 'BRL') {

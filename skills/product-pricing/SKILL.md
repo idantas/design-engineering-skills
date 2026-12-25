@@ -28,7 +28,7 @@ Then write the **diagnosis in one line**, and show it to the owner: `Read as <B2
 | **With AI cost** | base + included usage, credits, or task/outcome; gross margin bar 45% |
 | **No variable cost** | gross margin bar 76% |
 
-Ask only what the folders leave unclear. If the product serves both B2B and B2C, say both in the diagnosis and ask which weighs more, in the choice stop of step 4.
+Ask only what the folders leave unclear. If the product serves both B2B and B2C, say both in the diagnosis and ask which weighs more first, on its own, before the calls of step 4: every suggestion there depends on the answer.
 
 **Before any database, analytics or spend panel (Supabase, Stripe, Vercel, a production log), ask and wait.** Read-only is still production data. With a yes, bring back totals and averages only, never personal or end-customer data.
 
@@ -107,11 +107,11 @@ How far it goes: <ladder steps reached in the likely scenario, with how many cus
 Alternatives: (a) <model, price, when it wins>  (b) <…>
 Reforge: Scale <…> · What <…> · Amount <…> · When <…>
 Before charging: <the one risk that blocks selling, if any>
-Other currencies: <currency> <price> · Margin <%> · Owner payback month <n>   (one line each, only if more than one)
+Other currencies: <currency> <price> · Margin <%> · pays for itself month <n> likely · <n> pessimistic · <n> optimistic   (one line each, only if more than one)
 Report: <path to the .md>  ·  Chart: <path to each .html>
 ```
 
-"Payback per customer" is `cac_payback_months`; when it is null, write "does not pay back its acquisition cost in 60 months". "The operation pays for itself" is `breakeven_month`; when it is null, write "does not pay for itself in <horizon_months> months". Every price in these lines was run through the script: to recommend a price other than the one in the premises, change the premise and run it again.
+"Payback per customer" is `cac_payback_months`; when it is null, write "does not pay back its acquisition cost in 60 months". "The operation pays for itself", and "pays for itself" in Other currencies, are `breakeven_month`; when it is null, write "does not pay for itself in <horizon_months> months". Every price in these lines was run through the script: to recommend a price other than the one in the premises, change the premise and run it again.
 
 **Level 2, the report** `docs/pricing-AAAA-MM-DD.md` (root if there is no `docs/`; never overwrite, use `-2`, `-3`), with these sections:
 1. The three answers: the price, how long until it pays back (per customer and the operation), and why.
@@ -131,7 +131,7 @@ To start charging, point the owner to `stripe:stripe-best-practices`, and for us
 ## Restrictions
 
 - Never change the product's code or data. Write only the report, the premises and the chart.
-- Only the currencies the owner chose; an exchange rate is `estimado`. `currency` is an ISO code (BRL, USD, EUR); `R$`, `US$` and `€` are accepted.
+- Only the currencies the owner chose; an exchange rate is `estimado`. `currency` is an ISO code (BRL, USD, EUR); `R$`, `US$`, `€` and `£` are accepted; a bare `$` is not (it is also MXN, CAD, AUD…).
 - Include tax, payment fees, fixed infrastructure and human cost (support, content), not only the model cost.
 - A referral discount always has a cap (`referral_cap_pct`).
 
