@@ -43,10 +43,12 @@ function unitFor(plan, price, p) {
   const contribution = net_revenue - cogs;
   const gross_margin_pct = net_revenue > 0 ? contribution / net_revenue : 0;
 
+  // Churn at the end of each month: month i+1 counts only the share of customers still there.
+  const stay = 1 - Math.min(Math.max(p.churn_monthly ?? 0, 0), 1);
   let cac_payback_months = null, sum = 0;
   const cash = customerCash(plan, price, p);
   for (let i = 0; i < cash.length; i++) {
-    sum += cash[i];
+    sum += cash[i] * stay ** i;
     if (sum >= (p.acquisition.cac ?? 0) && sum > 0) { cac_payback_months = i + 1; break; }
   }
   return { net_revenue, cogs, contribution, gross_margin_pct, cac_payback_months };
@@ -131,23 +133,28 @@ export function ladder(p, unit, business) {
   const paybacks = p.plans.map(plan => unit[plan.id].full.cac_payback_months);
   const worstPayback = paybacks.includes(null) ? null : Math.max(...paybacks);
 
-  const climb = (step, name, monthlyNeed) => {
+  // Steps 3 and 4 pay the owner while the business keeps acquiring at the scenario's pace:
+  // the need includes that month's acquisition spend, and a step is reached in the first
+  // month whose profit (revenue − all costs, acquisition included) covers the owner.
+  const acquisition = Math.max(p.new_customers_per_month ?? 0, 0) * (p.acquisition.cac ?? 0);
+  const fixed = p.costs.fixed_monthly ?? 0;
+  const o = p.owner ?? {};
+  const climb = (step, name, ownerPay) => {
+    const monthlyNeed = fixed + ownerPay + acquisition;
     if (avg <= 0) {
       return { step, name, pass: false, value: avg, threshold: monthlyNeed, customers_needed: null, reached_month: null, reason: 'contribution per customer ≤ 0' };
     }
     const customers_needed = Math.ceil(monthlyNeed / avg);
-    const hit = business.months.find(m => m.active >= customers_needed);
+    const hit = business.months.find(m => m.net >= ownerPay);
     const reached_month = hit ? hit.m : null;
     return { step, name, pass: reached_month !== null, value: avg, threshold: monthlyNeed, customers_needed, reached_month };
   };
 
-  const fixed = p.costs.fixed_monthly ?? 0;
-  const o = p.owner ?? {};
   return [
     { step: 1, name: 'gross_margin', pass: margin >= marginMin, value: margin, threshold: marginMin },
     { step: 2, name: 'cac_payback', pass: worstPayback !== null && worstPayback <= paybackMax, value: worstPayback, threshold: paybackMax },
-    climb(3, 'ramen', fixed + (o.living_cost_monthly ?? 0)),
+    climb(3, 'ramen', o.living_cost_monthly ?? 0),
     // The owner's pay is at least their living cost, so step 4 never sits below step 3.
-    climb(4, 'default_alive', fixed + Math.max(o.living_cost_monthly ?? 0, (o.market_hourly_rate ?? 0) * (o.hours_per_month ?? 0))),
+    climb(4, 'default_alive', Math.max(o.living_cost_monthly ?? 0, (o.market_hourly_rate ?? 0) * (o.hours_per_month ?? 0))),
   ];
 }

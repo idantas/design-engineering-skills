@@ -89,9 +89,9 @@ Skip a question the owner already answered in the request. Do not stop again aft
 The script returns four steps per scenario. Report how far each scenario climbs and with how many customers:
 
 1. **Gross margin** ≥ threshold (default: 45% for AI products, ICONIQ 2026; 76% for software, Benchmarkit 2026).
-2. **CAC payback** ≤ 12 months.
-3. **Ramen profitable**: pays the fixed cost and the owner's living cost (Paul Graham, 2009).
-4. **Default alive**: pays the fixed cost and the owner at market rate, never less than their living cost (Paul Graham, 2015).
+2. **CAC payback** ≤ 12 months, counting only the customers still there each month (churn).
+3. **Ramen profitable**: the month's profit, after the fixed cost and the spend to keep acquiring customers at the scenario's pace, pays the owner's living cost (Paul Graham, 2009).
+4. **Default alive**: the same, paying the owner at market rate, never less than their living cost (Paul Graham, 2015).
 
 ## 7. Deliver in three levels
 

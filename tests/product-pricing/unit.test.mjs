@@ -9,7 +9,8 @@ test('subscription unit economics with one free month', () => {
   assert.ok(close(u.solo.full.cogs, 8.5));
   assert.ok(close(u.solo.full.contribution, 36.5));
   assert.ok(Math.abs(u.solo.full.gross_margin_pct - 0.8111) < 1e-3);
-  assert.equal(u.solo.full.cac_payback_months, 4);
+  // churn 10%: −7, then 36.5 × 0.9, × 0.81, × 0.729, × 0.6561 → 105.97 ≥ 100 in month 5
+  assert.equal(u.solo.full.cac_payback_months, 5);
   assert.equal(u.solo.founder, null);
 });
 
@@ -33,5 +34,16 @@ test('one-time plan pays CAC back in month 1', () => {
 test('price below cost gives null payback', () => {
   const u = unitEconomics(scenario((r, P) => { r.plans[0].price = P(5); }));
   assert.ok(u.solo.full.contribution < 0);
+  assert.equal(u.solo.full.cac_payback_months, null);
+});
+
+test('CAC payback counts only the customers still there', () => {
+  const none = unitEconomics(scenario((r, P) => { r.acquisition.free_months = P(1); r.churn_monthly = P(0); }));
+  assert.equal(none.solo.full.cac_payback_months, 4); // −7 + 3 × 36.5 = 102.5
+});
+
+test('CAC payback is null when churn takes the customer before it pays back', () => {
+  // 36.5 / 0.5 ≈ 73 at most, below the CAC of 100
+  const u = unitEconomics(scenario((r, P) => { r.churn_monthly = P(0.5); }));
   assert.equal(u.solo.full.cac_payback_months, null);
 });
