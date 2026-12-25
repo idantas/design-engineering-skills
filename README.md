@@ -14,6 +14,7 @@ Open source, MIT license: use, copy and adapt them, keeping the credit.
 | [lazy-code](skills/lazy-code) | Makes the smallest complete change: no abstraction, dependency or "for later" code. |
 | [safe-code-review](skills/safe-code-review) | Reviews a diff before pushing: bugs, security, scale and tests, with a verdict. Formerly `code-review-seguro`. |
 | [product-pricing](skills/product-pricing) | A pricing specialist for B2B, B2C and AI products: diagnoses the product, searches the market, lets the owner choose among Reforge's 4 decisions and answers the best price, the payback and why, computing margin, earnings, owner payback and a 4-step profitability ladder with a script, in three scenarios. |
+| [convo-design-audit](skills/convo-design-audit) | Audits anything a person reads or hears from a chat or voice assistant (a reply, a question, options, onboarding, an error, a voice line, generated UI) against Erika Hall's *Conversational Design*, John Maeda's *The Laws of Simplicity* and rules for the LLM era. Returns a verdict and up to 5 failures, each with its rule and source. The book rules are our own summary; the books are not included. |
 
 ## Install
 
