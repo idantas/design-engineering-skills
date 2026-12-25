@@ -10,7 +10,6 @@ const REQUIRED = [
   'costs.tax_pct', 'costs.payment_fee_pct', 'costs.payment_fee_fixed', 'costs.variable_per_unit',
   'costs.units_per_customer_month', 'costs.support_hours_per_customer_month', 'costs.support_hourly_rate',
   'costs.fixed_monthly', 'acquisition.cac', 'churn_monthly',
-  'owner.living_cost_monthly', 'owner.market_hourly_rate', 'owner.hours_per_month',
 ];
 
 export class PremiseError extends Error {
@@ -75,6 +74,12 @@ function check(p, prefix, { needsVolume }) {
   if (needsVolume && !isNum(p.new_customers_per_month)) throw new PremiseError(at('new_customers_per_month'), 'each scenario needs new_customers_per_month');
 }
 
+// What the product must leave per month. Optional; older premises gave the owner's living cost.
+function withGoal(p) {
+  if (p.goal_monthly === undefined && isNum(p.owner?.living_cost_monthly)) p.goal_monthly = p.owner.living_cost_monthly;
+  return p;
+}
+
 function merge(base, over) {
   if (!isObject(base) || !isObject(over)) return over;
   const out = { ...base };
@@ -98,7 +103,7 @@ export function loadPremises(raw) {
   for (const [name, over] of Object.entries(rawScenarios)) {
     if (!isObject(over)) throw new PremiseError(`scenarios.${name}`, 'a scenario must be an object');
     const plain = unwrap(over, `scenarios.${name}`, sources);
-    scenarios[name] = merge(base, plain);
+    scenarios[name] = withGoal(merge(base, plain));
     check(scenarios[name], `scenarios.${name}.`, { needsVolume: true });
   }
   return { base, scenarios, sources, currency };

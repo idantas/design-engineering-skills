@@ -30,9 +30,8 @@ for (const [name, p] of Object.entries(loaded.scenarios)) {
   scenarios[name] = { unit, business, ladder: ladder(p, unit, business) };
 }
 
-const warnings = loaded.sources
-  .filter(s => s.path.startsWith('owner.') && s.src === 'estimado')
-  .map(s => `${s.path} is estimated: steps 3 and 4 of the ladder may be optimistic`);
+const warnings = Object.values(loaded.scenarios).some(p => typeof p.goal_monthly !== 'number')
+  ? ['no goal_monthly: step 4 shows the customers needed for reference goals instead of a verdict'] : [];
 
 const date = opt('--date') ?? new Date().toISOString().slice(0, 10);
 const dir = resolve(opt('--out') ?? (existsSync('docs') && statSync('docs').isDirectory() ? 'docs' : '.'));

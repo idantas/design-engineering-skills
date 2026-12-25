@@ -57,9 +57,11 @@ test('--out creates the folder', () => {
   assert.equal(out.html_path, join(dir, 'new', 'dir', 'pricing-2026-12-24.html'));
 });
 
-test('estimated owner premises produce a warning', () => {
-  const out = JSON.parse(run(fresh(), example()).stdout);
-  assert.ok(out.warnings.some(w => w.includes('owner.living_cost_monthly')));
+test('premises without a goal or an owner run', () => {
+  const raw = example(); delete raw.goal_monthly; delete raw.owner;
+  const r = run(fresh(), raw);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(r.stdout).scenarios.provavel.ladder[3].reason, 'no goal');
 });
 
 test('a currency symbol does not crash the chart', () => {

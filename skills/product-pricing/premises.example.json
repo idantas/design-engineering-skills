@@ -28,11 +28,7 @@
     "referral_cap_pct": { "v": 0.15, "src": "estimado" }
   },
   "churn_monthly": { "v": 0.1, "src": "estimado" },
-  "owner": {
-    "living_cost_monthly": { "v": 3000, "src": "estimado" },
-    "market_hourly_rate": { "v": 100, "src": "estimado" },
-    "hours_per_month": { "v": 80, "src": "estimado" }
-  },
+  "goal_monthly": { "v": 3000, "src": "estimado", "ref": "what the product must leave per month; leave out if unknown" },
   "thresholds": {},
   "scenarios": {
     "pessimista": { "new_customers_per_month": { "v": 5, "src": "estimado" }, "churn_monthly": { "v": 0.15, "src": "estimado" } },

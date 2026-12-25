@@ -107,3 +107,18 @@ test('unknown currency names the field', () => {
 test('a bare $ is ambiguous and names the field', () => {
   const raw = example(); raw.currency = '$'; fails(raw, 'currency');
 });
+
+test('goal and owner are both optional', () => {
+  const raw = example(); delete raw.goal_monthly; delete raw.owner;
+  assert.equal(loadPremises(raw).scenarios.provavel.goal_monthly, undefined);
+});
+
+test('a bare goal number names the field', () => {
+  const raw = example(); raw.goal_monthly = 5000; fails(raw, 'goal_monthly');
+});
+
+test('legacy owner living cost becomes goal_monthly', () => {
+  const raw = example(); delete raw.goal_monthly;
+  raw.owner = { living_cost_monthly: { v: 4000, src: 'estimado' } };
+  assert.equal(loadPremises(raw).scenarios.provavel.goal_monthly, 4000);
+});
