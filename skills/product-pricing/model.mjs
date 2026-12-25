@@ -115,3 +115,37 @@ export function simulateBusiness(p) {
   }
   return { months, breakeven_month, monthly_profit_month };
 }
+
+// The profitability ladder (spec: "Escada de rentabilidade").
+// Default thresholds: AI products 45% gross margin (ICONIQ, State of AI, Jul 2026),
+// software without AI cost 76% (Benchmarkit, Jun 2026); CAC payback ≤ 12 months.
+export function ladder(p, unit, business) {
+  const t = p.thresholds ?? {};
+  const hasAiCost = (p.costs.variable_per_unit ?? 0) > 0;
+  const marginMin = t.gross_margin_min ?? (hasAiCost ? 0.45 : 0.76);
+  const paybackMax = t.cac_payback_max_months ?? 12;
+
+  const avg = p.plans.reduce((s, plan) => s + plan.share * unit[plan.id].full.contribution, 0);
+  const margin = p.plans.reduce((s, plan) => s + plan.share * unit[plan.id].full.gross_margin_pct, 0);
+  const paybacks = p.plans.map(plan => unit[plan.id].full.cac_payback_months);
+  const worstPayback = paybacks.includes(null) ? null : Math.max(...paybacks);
+
+  const climb = (step, name, monthlyNeed) => {
+    if (avg <= 0) {
+      return { step, name, pass: false, value: avg, threshold: monthlyNeed, customers_needed: null, reached_month: null, reason: 'contribution per customer ≤ 0' };
+    }
+    const customers_needed = Math.ceil(monthlyNeed / avg);
+    const hit = business.months.find(m => m.active >= customers_needed);
+    const reached_month = hit ? hit.m : null;
+    return { step, name, pass: reached_month !== null, value: avg, threshold: monthlyNeed, customers_needed, reached_month };
+  };
+
+  const fixed = p.costs.fixed_monthly ?? 0;
+  const o = p.owner ?? {};
+  return [
+    { step: 1, name: 'gross_margin', pass: margin >= marginMin, value: margin, threshold: marginMin },
+    { step: 2, name: 'cac_payback', pass: worstPayback !== null && worstPayback <= paybackMax, value: worstPayback, threshold: paybackMax },
+    climb(3, 'ramen', fixed + (o.living_cost_monthly ?? 0)),
+    climb(4, 'default_alive', fixed + (o.market_hourly_rate ?? 0) * (o.hours_per_month ?? 0)),
+  ];
+}
