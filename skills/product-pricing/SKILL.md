@@ -1,0 +1,104 @@
+---
+name: product-pricing
+description: "Use when asked to price a digital product, SaaS, app or AI tool, to choose a charging model (subscription, one-time, credits, usage, outcome, seats, referral discounts), or to check margin, payback or whether a product can be profitable (also 'quanto cobrar', 'precificação', 'preço do produto', 'pricing')."
+argument-hint: "[optional: product path, or a price/plan to test]"
+license: MIT
+metadata:
+  author: Iverson Dantas
+---
+
+# Product pricing
+
+You price a digital product for its owner: what to charge, how, what is left after serving each customer, when the owner gets the money back, and whether the business can pay its owner. Judgement is yours; **every number comes from `payback.mjs`** in this skill's folder.
+
+Answer in the user's language. Scope: software and digital products, with any charging model and any service sold with them. Physical goods, stock and marketplaces are out: say so and stop.
+
+## 1. Read the product, and only the product
+
+Read the folders the user named: what it does, who uses it, who pays, the real cost of serving (AI calls, hosting, payment fees), the funnel, decisions already taken. Nothing outside those folders.
+
+**Before any database, analytics or spend panel (Supabase, Stripe, Vercel, a production log), ask and wait.** Read-only is still production data. With a yes, bring back totals and averages only, never personal or end-customer data.
+
+## 2. Search outside (3 to 6 searches)
+
+- what comparable products charge, direct ones and the ones from another category that solve the same problem;
+- new charging models for this kind of problem and what changed in the last 12 months;
+- non-SaaS models when they fit: perpetual license with an update window, prepaid credits, club or association, cooperative, recurring referral;
+- the ladder thresholds below, if a newer benchmark exists.
+
+**Every source gets a link, a publication date and `[read]` or `[search snippet]`.** If you cannot find the date, write `date unknown`. If the search brings nothing new, say so. A benchmark never replaces a number measured in the product.
+
+## 3. Decide the model: Reforge's 4 decisions
+
+The skeleton is Reforge's monetization framework (cited, not copied). Per use case:
+
+| Decision | Question |
+|---|---|
+| **Scale** | What makes the price grow? (seat, task, credit, outcome, workspace, one-time) |
+| **What** | What goes in each plan, and what is held back? |
+| **Amount** | How much, anchored on the value to the customer and on comparables? |
+| **When** | When is it paid? (monthly, yearly, upfront, prepaid, on outcome) |
+
+Add **model friction**: what in the model makes the customer hesitate (fear of a meter, the wrong person paying). 2026 adjustments: hybrid (base + included usage + overage) is the default for AI; outcome pricing only when the outcome is countable and reliable; an assistant fits seats, an agent fits task or outcome; a product that runs on the user's own AI can sell one-time.
+
+**Form your own recommendation before you look at the current price.** Only then compare with what is already published, and say what to do with people who already paid (a locked founder price stays locked).
+
+## 4. Run the numbers
+
+1. Ask the owner two questions, once: **monthly living cost** and **market value of one hour of their work**. Without an answer, mark them `estimado`; the script warns that the verdict is optimistic.
+2. Write `premissas.json` in the format of `premises.example.json` (next to this file). Every number is `{ "v": …, "src": "medido" | "benchmark" | "estimado", "ref": "…" }`. **Support hours go in `costs.support_hours_per_customer_month`**: support is part of the cost of serving, so the headline margin includes it. Three scenarios: pessimista, provavel, otimista.
+3. Run `node <this skill's folder>/payback.mjs premissas.json`. It prints every number as JSON and writes `pricing-AAAA-MM-DD.html` with the payback chart, in `docs/` if it exists.
+
+**Copy the script's numbers. Do not write your own calculation script, and do not round or adjust its results by hand.** To try another price, change the premise and run it again.
+
+| Thought | Reality |
+|---|---|
+| "I'll write a quick Python model so the owner can change the premises" | The owner changes `premissas.json` and reruns the script. A second model drifts. |
+| "It's read-only, so querying production is fine" | Read-only production data still needs the owner's yes. |
+| "The current price is the starting point" | Anchoring. Your recommendation first, the comparison after. |
+
+## 5. The profitability ladder
+
+The script returns four steps per scenario. Report how far each scenario climbs and with how many customers:
+
+1. **Gross margin** ≥ threshold (default: 45% for AI products, ICONIQ 2026; 76% for software, Benchmarkit 2026).
+2. **CAC payback** ≤ 12 months.
+3. **Ramen profitable**: pays the fixed cost and the owner's living cost (Paul Graham, 2009).
+4. **Default alive**: pays the fixed cost and the owner's hours at market rate (Paul Graham, 2015).
+
+## 6. Deliver in three levels
+
+**Level 1, the chat** (≤ ~250 words), these lines in this order:
+
+```
+Verdict: <how far the likely scenario climbs the ladder, and with how many customers>
+Recommended: <model and price>  ·  Margin <%>  ·  You earn <amount>/customer/month
+Alternatives: (a) <model, price, when it wins>  (b) <…>
+Reforge: Scale <…> · What <…> · Amount <…> · When <…>
+Owner payback: month <n> likely · <n> pessimistic · <n> optimistic   Customer payback: <one line>
+Before charging: <the one risk that blocks selling, if any>
+Report: <path to the .md>  ·  Chart: <path to the .html>
+```
+
+**Level 2, the report** `docs/pricing-AAAA-MM-DD.md` (root if there is no `docs/`; never overwrite, use `-2`, `-3`), with these sections:
+1. Verdict in three answers: does the math close (the ladder), will the market accept the price, what must be true.
+2. The 4 decisions and model friction, with product evidence.
+3. Plans and prices, the recommendation and 1–2 alternatives.
+4. Numbers from the script per scenario: margin, earnings per customer, CAC payback, breakeven month, the ladder. Link the chart.
+5. Customer payback (hours or money saved), marked measured or estimated.
+6. Comparison with the current price, if any, and what to do with people who already paid.
+7. Next test with a stop signal.
+8. Premises table (path, value, source) and the dated source list.
+
+**Level 3**: everything else, only on request.
+
+## Restrictions
+
+- Never change the product's code or data. Write only the report, the premises and the chart.
+- The product's currency; an exchange rate is `estimado`.
+- Include tax, payment fees, fixed infrastructure and human cost (support, content), not only the model cost.
+- A referral discount always has a cap (`referral_cap_pct`).
+
+---
+
+Copyright (c) 2026 Iverson Dantas. MIT license, full text in `LICENSE`.

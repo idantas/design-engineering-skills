@@ -13,6 +13,7 @@ Open source, MIT license: use, copy and adapt them, keeping the credit.
 | [next](skills/next) | Reads the project and the roadmap and says what the next phase is, separating what works from what only exists in the code. |
 | [lazy-code](skills/lazy-code) | Makes the smallest complete change: no abstraction, dependency or "for later" code. |
 | [safe-code-review](skills/safe-code-review) | Reviews a diff before pushing: bugs, security, scale and tests, with a verdict. Formerly `code-review-seguro`. |
+| [product-pricing](skills/product-pricing) | Prices a digital product: reads it, searches the market, applies Reforge's 4 decisions and computes margin, earnings, owner payback and a 4-step profitability ladder with a script, in three scenarios. |
 
 ## Install
 
