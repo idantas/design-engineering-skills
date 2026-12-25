@@ -52,3 +52,12 @@ test('one-time: renewal after the update window', () => {
   // month 3: new cohort 10 × 386.1 + month-1 cohort (10 × 0.9 × 0.9 = 8.1 left) × 0.5 renewing × 200 × 0.9
   assert.ok(close(s.months[2].revenue, 10 * 386.1 + 8.1 * 0.5 * 180));
 });
+
+test('one-time: renews every window, not only once', () => {
+  const s = simulateBusiness(scenario((r, P) => {
+    oneTime(r, P); r.horizon_months = 25; r.churn_monthly = P(0); r.plans[0].renewal_rate = P(1);
+    r.scenarios.provavel.new_customers_per_month = P(1);
+  }));
+  // month 25: new customer 386.1 + month-13 cohort first renewal 180 + month-1 cohort second renewal 180
+  assert.ok(close(s.months[24].revenue, 386.1 + 180 + 180));
+});

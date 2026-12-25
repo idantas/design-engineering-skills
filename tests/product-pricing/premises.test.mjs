@@ -41,3 +41,49 @@ test('each scenario needs new_customers_per_month', () => {
   const bad = example(); delete bad.scenarios.otimista.new_customers_per_month;
   fails(bad, 'scenarios.otimista.new_customers_per_month');
 });
+
+test('missing required number names the field', () => {
+  const bad = example(); delete bad.costs.tax_pct; fails(bad, 'costs.tax_pct');
+});
+
+test('missing plan price names the field', () => {
+  const bad = example(); delete bad.plans[0].price; fails(bad, 'plans[0].price');
+});
+
+test('founder spots need a founder price', () => {
+  const bad = example(); bad.acquisition.founder_spots = { v: 5, src: 'estimado' }; delete bad.acquisition.founder_price;
+  fails(bad, 'acquisition.founder_price');
+});
+
+test('bare number at a premise position is rejected', () => {
+  const bad = example(); bad.acquisition.cac = 100; fails(bad, 'acquisition.cac');
+});
+
+test('numeric string at a premise position is rejected', () => {
+  const bad = example(); bad.costs.fixed_monthly = '200'; fails(bad, 'costs.fixed_monthly');
+});
+
+test('unknown plan model is rejected', () => {
+  const bad = example(); bad.plans[0].model = 'one-time'; fails(bad, 'plans[0].model');
+});
+
+test('one-time plan needs its update window', () => {
+  const bad = example(); bad.plans[0].model = 'one_time'; fails(bad, 'plans[0].update_window_months');
+});
+
+test('plans overridden in a scenario must still sum to 1', () => {
+  const bad = example();
+  bad.scenarios.provavel.plans = [{ ...bad.plans[0], share: { v: 0.3, src: 'estimado' } }];
+  fails(bad, 'scenarios.provavel.plans');
+});
+
+test('at most three scenarios', () => {
+  const bad = example(); bad.scenarios.atual = { new_customers_per_month: { v: 1, src: 'estimado' } };
+  fails(bad, 'scenarios');
+});
+
+test('update window may be a plain number (a product decision, not an estimate)', () => {
+  const raw = example();
+  raw.plans[0] = { ...raw.plans[0], model: 'one_time', update_window_months: 12 };
+  assert.equal(loadPremises(raw).base.plans[0].update_window_months, 12);
+});

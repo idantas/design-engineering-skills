@@ -2,6 +2,16 @@
 // replaces each { v, src, ref } with its number and builds one premise set per scenario.
 
 const SOURCES = ['medido', 'benchmark', 'estimado'];
+const STRING_KEYS = ['product', 'currency', 'lang', 'id', 'model'];
+const PLAIN_NUMBER_KEYS = ['horizon_months', 'update_window_months'];
+const MODELS = ['subscription', 'one_time'];
+const MAX_SCENARIOS = 3;
+const REQUIRED = [
+  'costs.tax_pct', 'costs.payment_fee_pct', 'costs.payment_fee_fixed', 'costs.variable_per_unit',
+  'costs.units_per_customer_month', 'costs.support_hours_per_customer_month', 'costs.support_hourly_rate',
+  'costs.fixed_monthly', 'acquisition.cac', 'churn_monthly',
+  'owner.living_cost_monthly', 'owner.market_hourly_rate', 'owner.hours_per_month',
+];
 
 export class PremiseError extends Error {
   constructor(path, message) {
@@ -13,7 +23,7 @@ export class PremiseError extends Error {
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const isPremise = x => isObject(x) && ('v' in x || 'src' in x);
 
-function unwrap(node, path, sources) {
+function unwrap(node, path, sources, key = '') {
   if (isPremise(node)) {
     if (typeof node.v !== 'number' || !Number.isFinite(node.v)) throw new PremiseError(path, 'v must be a number');
     if (!SOURCES.includes(node.src)) throw new PremiseError(path, `src must be one of ${SOURCES.join(', ')}`);
@@ -23,10 +33,37 @@ function unwrap(node, path, sources) {
   if (Array.isArray(node)) return node.map((x, i) => unwrap(x, `${path}[${i}]`, sources));
   if (isObject(node)) {
     const out = {};
-    for (const [k, x] of Object.entries(node)) out[k] = unwrap(x, path ? `${path}.${k}` : k, sources);
+    for (const [k, x] of Object.entries(node)) out[k] = unwrap(x, path ? `${path}.${k}` : k, sources, k);
     return out;
   }
-  return node;
+  if (typeof node === 'number' && PLAIN_NUMBER_KEYS.includes(key)) return node;
+  if (typeof node === 'string' && STRING_KEYS.includes(key)) return node;
+  if (node === null || node === undefined) return node;
+  throw new PremiseError(path, 'a number must be written as { "v": <number>, "src": "medido" | "benchmark" | "estimado" }');
+}
+
+const get = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+const isNum = x => typeof x === 'number' && Number.isFinite(x);
+
+// Checks one set of plain premises; `prefix` is put in front of every path it reports.
+function check(p, prefix, { needsVolume }) {
+  const at = path => prefix + path;
+  if (!Array.isArray(p.plans) || p.plans.length === 0) throw new PremiseError(at('plans'), 'at least one plan is required');
+  p.plans.forEach((plan, i) => {
+    if (!MODELS.includes(plan.model)) throw new PremiseError(at(`plans[${i}].model`), `model must be one of ${MODELS.join(', ')}`);
+    for (const k of ['price', 'share'].concat(plan.model === 'one_time' ? ['update_window_months'] : [])) {
+      if (!isNum(plan[k])) throw new PremiseError(at(`plans[${i}].${k}`), 'required number is missing');
+    }
+  });
+  const shareSum = p.plans.reduce((s, plan) => s + plan.share, 0);
+  if (Math.abs(shareSum - 1) > 0.01) throw new PremiseError(at('plans'), `plan shares must sum to 1 (got ${shareSum})`);
+  for (const path of REQUIRED) if (!isNum(get(p, path))) throw new PremiseError(at(path), 'required number is missing');
+  const a = p.acquisition;
+  if ((a.founder_spots ?? 0) > 0 && !isNum(a.founder_price)) throw new PremiseError(at('acquisition.founder_price'), 'founder spots need a founder price');
+  if ((a.referrals_per_customer ?? 0) > 0) {
+    for (const k of ['referral_discount_pct', 'referral_cap_pct']) if (!isNum(a[k])) throw new PremiseError(at(`acquisition.${k}`), 'referrals need a discount and a cap');
+  }
+  if (needsVolume && !isNum(p.new_customers_per_month)) throw new PremiseError(at('new_customers_per_month'), 'each scenario needs new_customers_per_month');
 }
 
 function merge(base, over) {
@@ -42,18 +79,17 @@ export function loadPremises(raw) {
   const { scenarios: rawScenarios, ...rest } = raw;
   const base = unwrap(rest, '', sources);
 
-  if (!Array.isArray(base.plans) || base.plans.length === 0) throw new PremiseError('plans', 'at least one plan is required');
-  const shareSum = base.plans.reduce((s, p) => s + (p.share ?? 0), 0);
-  if (Math.abs(shareSum - 1) > 0.01) throw new PremiseError('plans', `plan shares must sum to 1 (got ${shareSum})`);
+  if (!isObject(base.acquisition)) base.acquisition = {};
+  check(base, '', { needsVolume: false });
 
   if (!isObject(rawScenarios) || Object.keys(rawScenarios).length === 0) throw new PremiseError('scenarios', 'at least one scenario is required');
+  if (Object.keys(rawScenarios).length > MAX_SCENARIOS) throw new PremiseError('scenarios', `at most ${MAX_SCENARIOS} scenarios (pessimista, provavel, otimista)`);
   const scenarios = {};
   for (const [name, over] of Object.entries(rawScenarios)) {
+    if (!isObject(over)) throw new PremiseError(`scenarios.${name}`, 'a scenario must be an object');
     const plain = unwrap(over, `scenarios.${name}`, sources);
-    if (typeof plain.new_customers_per_month !== 'number') {
-      throw new PremiseError(`scenarios.${name}.new_customers_per_month`, 'each scenario needs new_customers_per_month');
-    }
     scenarios[name] = merge(base, plain);
+    check(scenarios[name], `scenarios.${name}.`, { needsVolume: true });
   }
   return { base, scenarios, sources };
 }

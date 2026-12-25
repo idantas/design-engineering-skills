@@ -56,3 +56,16 @@ test('default alive never needs fewer customers than ramen', () => {
   assert.equal(step(l, 3).customers_needed, 88);
   assert.equal(step(l, 4).customers_needed, 88);
 });
+
+test('blended margin is weighted by revenue, not by share', () => {
+  const l = run((r, P) => {
+    r.costs.variable_per_unit = P(0); r.costs.support_hours_per_customer_month = P(0); r.costs.payment_fee_fixed = P(0.5);
+    r.plans = [
+      { id: 'cheap', model: 'subscription', share: P(0.5), price: P(10) },
+      { id: 'pro', model: 'subscription', share: P(0.5), price: P(1000) },
+    ];
+  });
+  // cheap: net 9, cogs 0.7 → 8.3; pro: net 900, cogs 20.5 → 879.5; (8.3 + 879.5) / 909
+  assert.ok(Math.abs(step(l, 1).value - 887.8 / 909) < 1e-9);
+  assert.equal(step(l, 1).pass, true);
+});

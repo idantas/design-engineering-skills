@@ -46,7 +46,7 @@ Add **model friction**: what in the model makes the customer hesitate (fear of a
 ## 4. Run the numbers
 
 1. Ask the owner two questions, once: **monthly living cost** and **market value of one hour of their work**. Without an answer, mark them `estimado`; the script warns that the verdict is optimistic.
-2. Write `premissas.json` in the format of `premises.example.json` (next to this file). Every number is `{ "v": …, "src": "medido" | "benchmark" | "estimado", "ref": "…" }`. **Support hours go in `costs.support_hours_per_customer_month`**: support is part of the cost of serving, so the headline margin includes it. Three scenarios: pessimista, provavel, otimista.
+2. Write `premissas.json` in the format of `premises.example.json` (next to this file). Every number is `{ "v": …, "src": "medido" | "benchmark" | "estimado", "ref": "…" }`. **Support hours go in `costs.support_hours_per_customer_month`**: support is part of the cost of serving, so the headline margin includes it. Three scenarios at most: pessimista, provavel, otimista; a scenario that changes `plans` repeats the whole array. A one-time plan is `"model": "one_time"` with `update_window_months` (a plain number), `renewal_price` and `renewal_rate`. To set your own bars: `thresholds.gross_margin_min`, `thresholds.cac_payback_max_months`.
 3. Run `node <this skill's folder>/payback.mjs premissas.json`. It prints every number as JSON and writes `pricing-AAAA-MM-DD.html` with the payback chart, in `docs/` if it exists.
 
 **Copy the script's numbers. Do not write your own calculation script, and do not round or adjust its results by hand.** To try another price, change the premise and run it again.

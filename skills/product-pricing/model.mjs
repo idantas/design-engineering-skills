@@ -97,7 +97,7 @@ export function simulateBusiness(p) {
         if (k.plan.model === 'one_time') {
           const window = k.plan.update_window_months || 12;
           if (age === free + 1) pays = paid;
-          else if (age === free + window + 1) pays = (k.plan.renewal_price ?? 0) * (1 - discount) * (k.plan.renewal_rate ?? 0);
+          else if (age > free + 1 && (age - free - 1) % window === 0) pays = (k.plan.renewal_price ?? 0) * (1 - discount) * (k.plan.renewal_rate ?? 0);
         } else pays = paid;
       }
       if (pays > 0) {
@@ -126,7 +126,8 @@ export function ladder(p, unit, business) {
   const paybackMax = t.cac_payback_max_months ?? 12;
 
   const avg = p.plans.reduce((s, plan) => s + plan.share * unit[plan.id].full.contribution, 0);
-  const margin = p.plans.reduce((s, plan) => s + plan.share * unit[plan.id].full.gross_margin_pct, 0);
+  const netRevenue = p.plans.reduce((s, plan) => s + plan.share * unit[plan.id].full.net_revenue, 0);
+  const margin = netRevenue > 0 ? avg / netRevenue : 0;
   const paybacks = p.plans.map(plan => unit[plan.id].full.cac_payback_months);
   const worstPayback = paybacks.includes(null) ? null : Math.max(...paybacks);
 
