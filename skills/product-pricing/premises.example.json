@@ -1,6 +1,7 @@
 {
   "product": "Example AI assistant",
   "currency": "BRL",
+  "lang": "en",
   "horizon_months": 12,
   "plans": [
     { "id": "solo", "model": "subscription", "share": { "v": 1, "src": "estimado" },
