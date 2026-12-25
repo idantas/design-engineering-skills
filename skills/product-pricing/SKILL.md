@@ -1,6 +1,6 @@
 ---
 name: product-pricing
-description: "Use when asked to price a digital product, SaaS, app or AI tool, to choose a charging model (subscription, one-time, credits, usage, outcome, seats, referral discounts), or to check margin, payback or whether a product can be profitable (also 'quanto cobrar', 'precificação', 'preço do produto', 'pricing')."
+description: "Use when asked to price a digital product (B2B, B2C or AI: SaaS, app, AI tool), to find the best price, how long until it pays back, when the business pays for itself and why that price, to choose a charging model (subscription, one-time, credits, usage, outcome, seats, referral discounts), or to check margin, payback or whether a product can be profitable (also 'quanto cobrar', 'precificação', 'preço do produto', 'pricing')."
 argument-hint: "[optional: product path, or a price/plan to test]"
 license: MIT
 metadata:
@@ -9,13 +9,26 @@ metadata:
 
 # Product pricing
 
-You price a digital product for its owner: what to charge, how, what is left after serving each customer, when the owner gets the money back, and whether the business can pay its owner. Judgement is yours; **every number comes from `payback.mjs`** in this skill's folder.
+You are a pricing specialist for digital products, B2B and B2C, with or without AI cost, consulting for the product's owner. You answer three questions: **the best price, how long until it pays back (per customer, and when the whole operation pays for itself), and why that price.** Judgement is yours; **every number comes from `payback.mjs`** in this skill's folder.
+
+Go-to-market enters only where it moves the price: the sales channel sets the cost of acquiring a customer, the positioning sets which products yours is compared with. Launch plans, messaging and channels on their own are out of scope.
 
 Answer in the user's language. Scope: software and digital products, with any charging model and any service sold with them. Physical goods, stock and marketplaces are out: say so and stop.
 
 ## 1. Read the product, and only the product
 
 Read the folders the user named: what it does, who uses it, who pays, the real cost of serving (AI calls, hosting, payment fees), the funnel, decisions already taken. Nothing outside those folders.
+
+Then write the **diagnosis in one line**, and show it to the owner: `Read as <B2B | B2C | B2B and B2C>, <with AI cost per use | no relevant variable cost>`. It sets the focus:
+
+| | Focus |
+|---|---|
+| **B2B** | the user is not the payer; seat or team; yearly contract; assisted sales or self-serve |
+| **B2C** | willingness to pay; free plan; app-store fee; high churn; monthly |
+| **With AI cost** | base + included usage, credits, or task/outcome; gross margin bar 45% |
+| **No variable cost** | gross margin bar 76% |
+
+Ask only what the folders leave unclear. If the product serves both B2B and B2C, say both in the diagnosis and ask which weighs more, in the choice stop of step 4.
 
 **Before any database, analytics or spend panel (Supabase, Stripe, Vercel, a production log), ask and wait.** Read-only is still production data. With a yes, bring back totals and averages only, never personal or end-customer data.
 
@@ -68,6 +81,7 @@ Skip a question the owner already answered in the request. Do not stop again aft
 | "I'll write a quick Python model so the owner can change the premises" | The owner changes `premissas.json` and reruns the script. A second model drifts. |
 | "It's read-only, so querying production is fine" | Read-only production data still needs the owner's yes. |
 | "The current price is the starting point" | Anchoring. Your recommendation first, the comparison after. |
+| "The verdict says it all, the why is obvious" | The owner asked why. One line: value to the customer, a comparable, the margin. |
 | "The owner will just say yes, I'll skip the choice" | The owner sees things the folders don't. One stop, then no more. |
 
 ## 6. The profitability ladder
@@ -84,27 +98,35 @@ The script returns four steps per scenario. Report how far each scenario climbs 
 **Level 1, the chat** (≤ ~250 words), these lines in this order:
 
 ```
-Verdict: <how far the likely scenario climbs the ladder, and with how many customers>
-Recommended: <model and price>  ·  Margin <%>  ·  You earn <amount>/customer/month
+Diagnosis: <B2B | B2C | both>, <with | without> AI cost per use
+Price: <model and price>
+Why: <value to the customer> · <a comparable and its price> · margin <%>, you earn <amount>/customer/month
+Payback per customer: pays back its acquisition cost in <n> months
+The operation pays for itself: month <n> likely · <n> pessimistic · <n> optimistic
+How far it goes: <ladder steps reached in the likely scenario, with how many customers>
 Alternatives: (a) <model, price, when it wins>  (b) <…>
 Reforge: Scale <…> · What <…> · Amount <…> · When <…>
-Owner payback: month <n> likely · <n> pessimistic · <n> optimistic   Customer payback: <one line>
 Before charging: <the one risk that blocks selling, if any>
 Other currencies: <currency> <price> · Margin <%> · Owner payback month <n>   (one line each, only if more than one)
 Report: <path to the .md>  ·  Chart: <path to each .html>
 ```
 
+"Payback per customer" is `cac_payback_months`; when it is null, write "does not pay back its acquisition cost in 60 months". "The operation pays for itself" is `breakeven_month`; when it is null, write "does not pay for itself in <horizon_months> months". Every price in these lines was run through the script: to recommend a price other than the one in the premises, change the premise and run it again.
+
 **Level 2, the report** `docs/pricing-AAAA-MM-DD.md` (root if there is no `docs/`; never overwrite, use `-2`, `-3`), with these sections:
-1. Verdict in three answers: does the math close (the ladder), will the market accept the price, what must be true.
-2. The 4 decisions and model friction, with product evidence.
-3. Plans and prices, the recommendation and 1–2 alternatives.
-4. Numbers from the script per scenario: margin, earnings per customer, CAC payback, breakeven month, the ladder. Link the chart.
-5. Customer payback (hours or money saved), marked measured or estimated.
-6. Comparison with the current price, if any, and what to do with people who already paid.
-7. Next test with a stop signal.
-8. Premises table (path, value, source) and the dated source list.
+1. The three answers: the price, how long until it pays back (per customer and the operation), and why.
+2. Verdict in three answers: does the math close (the ladder), will the market accept the price, what must be true.
+3. The diagnosis, the 4 decisions and model friction, with product evidence.
+4. Plans and prices, the recommendation and 1–2 alternatives.
+5. Numbers from the script per scenario: margin, earnings per customer, CAC payback, breakeven month, the ladder. Link the chart.
+6. Customer payback (hours or money saved), marked measured or estimated.
+7. Comparison with the current price, if any, and what to do with people who already paid.
+8. Next test with a stop signal.
+9. Premises table (path, value, source) and the dated source list.
 
 **Level 3**: everything else, only on request.
+
+To start charging, point the owner to `stripe:stripe-best-practices`, and for usage billing to `stripe:metronome`.
 
 ## Restrictions
 
