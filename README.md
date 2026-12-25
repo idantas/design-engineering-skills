@@ -1,6 +1,6 @@
 # Design Engineering Skills
 
-Design engineering skills for coding agents (Claude Code, Codex, Cursor): planning, auditing the UX of products with agents, writing lean code and reviewing before you push. These are the ones I use every day. Each folder in `skills/` is a complete skill.
+Skills for the intersection of product design and engineering, for coding agents (Claude Code, Codex, Cursor). They cover the roles a product designer often takes on in a small team: product (what to build next, how to price it), UX (auditing products with AI and agents) and engineering (planning, writing lean code, reviewing before you push). These are the ones I use every day. Each folder in `skills/` is a complete skill.
 
 The instructions are in English and the skills answer in the user's language. Each one was tested before and after every change, including with answers in Brazilian Portuguese.
 
