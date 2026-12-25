@@ -96,6 +96,7 @@ see hall.md#errors-and-i-dont-know — block with no way out, poka-yoke, "oops".
 | Faceless text sounds harsh; showing emotion is not unprofessional | Does the tone acknowledge frustration, without curtness and without excess emoji? | Law 7 l.2315 |
 | The extreme minimum turns cold | Does the interface have warmth somewhere (greeting, tone)? | Law 7 l.2374 |
 | Too many acronyms tire | Does the line avoid internal and made-up acronyms? | Law 9 l.2926 |
+| "Need to know" beats "nice to know" | Is everything that is only nice to know cut? | Law 4 l.1718 |
 | Courage without arrogance or too many caveats | Does the tone encourage without paralyzing with caveats? | Closing l.3671 |
 
 see hall.md#tone-and-words — banned word list, anti-version, self-praise.

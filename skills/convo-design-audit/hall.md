@@ -130,6 +130,10 @@ see maeda.md#errors-and-i-dont-know — admitting what does not simplify, bad ne
 | 4 persona axes: identity, expertise, attitude, relationship | Is the line consistent with these 4 axes? | Ch.4 l.3501 |
 | Personality shows in the mundane details | Do labels, errors and empty states have the same voice? | Ch.4 l.3553 |
 | No superfluous word, no empty adjective, common words | Does every adjective reveal something, and are the words familiar? | Ch.4 l.3804 |
+| Short, small messages | Does the line fit a quick glance at a phone? | Ch.1 l.400 |
+| Use as little language as possible | Can anything be cut? | Ch.3 l.1939 |
+| Overexplaining erodes credibility when the context already explains | Does the line explain more than the person needs, such as a system rule? | Ch.3 l.1934 |
+| A text bot lives in two lines | Can the line be understood from its first two lines alone? | Ch.4 l.3149 |
 | A polished but vague word creates anxiety | Does every "maybe", "usually", "especially" have a reason? | Ch.3 l.2385 |
 | Use the person's words, without imitating them | Does the vocabulary come from the users, with no forced slang? | Ch.4 l.3223 |
 | Always on the person's side, no emotional blackmail | Does the line avoid "are you sure you want to leave me?" and the like? | Ch.4 l.3622 |

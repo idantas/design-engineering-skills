@@ -24,7 +24,8 @@ Hall (2018) and Maeda (2006) start from a machine that does not make things up. 
 
 | Rule | How to check |
 |---|---|
-| Ask for personal data only with the reason said on the spot | Does every question for name, company, document say what it is for? |
+| Ask for personal data only with the reason said on the spot | Does every request that changes what the person gets (company, document) say what it is for? |
+| Give the reason as a benefit to the person, in a few words; a low-risk request (a name to greet them) needs no reason | Is the reason what the person gains, not how the system works? Is a low-risk request free of explanation? (Hall Ch.3 l.1934; Maeda Law 4 l.1718) |
 | Say what is stored and what is remembered | Does the person know whether the conversation, audio or photo are kept? |
 | Nothing from one user shows up for another | Can the line bring in data from another person or company? |
 | Work for different accents, education levels and vocabulary | Do the line and the voice work for someone who misspells, speaks with an accent, uses trade slang? |
