@@ -41,8 +41,8 @@ let html_path = join(dir, `pricing-${date}.html`);
 for (let n = 2; existsSync(html_path); n++) html_path = join(dir, `pricing-${date}-${n}.html`);
 
 writeFileSync(html_path, renderHtml({
-  product: raw.product ?? 'Product', currency: raw.currency ?? 'BRL', lang: raw.lang ?? 'en',
+  product: raw.product ?? 'Product', currency: loaded.currency, lang: raw.lang ?? 'en',
   scenarios: Object.fromEntries(Object.entries(scenarios).map(([n, s]) => [n, { business: s.business, ladder: s.ladder }])),
 }), { flag: 'wx' });
 
-process.stdout.write(JSON.stringify({ html_path, scenarios, sources: loaded.sources, warnings }, null, 2) + '\n');
+process.stdout.write(JSON.stringify({ html_path, currency: loaded.currency, scenarios, sources: loaded.sources, warnings }, null, 2) + '\n');

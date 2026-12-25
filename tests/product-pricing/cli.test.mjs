@@ -61,3 +61,10 @@ test('estimated owner premises produce a warning', () => {
   const out = JSON.parse(run(fresh(), example()).stdout);
   assert.ok(out.warnings.some(w => w.includes('owner.living_cost_monthly')));
 });
+
+test('a currency symbol does not crash the chart', () => {
+  const dir = fresh();
+  const raw = example(); raw.currency = 'R$';
+  const r = run(dir, raw);
+  assert.equal(r.status, 0, r.stderr);
+});

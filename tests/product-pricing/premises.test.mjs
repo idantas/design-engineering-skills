@@ -87,3 +87,19 @@ test('update window may be a plain number (a product decision, not an estimate)'
   raw.plans[0] = { ...raw.plans[0], model: 'one_time', update_window_months: 12 };
   assert.equal(loadPremises(raw).base.plans[0].update_window_months, 12);
 });
+
+test('currency symbols become ISO codes', () => {
+  for (const [given, code] of [['R$', 'BRL'], ['US$', 'USD'], ['€', 'EUR'], ['$', 'USD'], ['usd', 'USD'], ['BRL', 'BRL']]) {
+    const raw = example(); raw.currency = given;
+    assert.equal(loadPremises(raw).currency, code, given);
+  }
+});
+
+test('missing currency defaults to BRL', () => {
+  const raw = example(); delete raw.currency;
+  assert.equal(loadPremises(raw).currency, 'BRL');
+});
+
+test('unknown currency names the field', () => {
+  const raw = example(); raw.currency = 'reais'; fails(raw, 'currency');
+});

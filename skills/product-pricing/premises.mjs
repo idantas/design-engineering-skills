@@ -20,6 +20,15 @@ export class PremiseError extends Error {
   }
 }
 
+const SYMBOLS = { 'R$': 'BRL', 'US$': 'USD', '$': 'USD', '€': 'EUR', '£': 'GBP' };
+
+// Accepts an ISO code (BRL, usd) or a common symbol (R$, US$, €); returns the ISO code.
+function currencyCode(given = 'BRL') {
+  const code = SYMBOLS[String(given).trim()] ?? String(given).trim().toUpperCase();
+  try { if (/^[A-Z]{3}$/.test(code)) { new Intl.NumberFormat('en', { style: 'currency', currency: code }); return code; } } catch {}
+  throw new PremiseError('currency', `unknown currency "${given}": use an ISO code such as BRL, USD or EUR`);
+}
+
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const isPremise = x => isObject(x) && ('v' in x || 'src' in x);
 
@@ -75,6 +84,7 @@ function merge(base, over) {
 
 export function loadPremises(raw) {
   if (!isObject(raw)) throw new PremiseError('(root)', 'premises must be a JSON object');
+  const currency = currencyCode(raw.currency ?? undefined);
   const sources = [];
   const { scenarios: rawScenarios, ...rest } = raw;
   const base = unwrap(rest, '', sources);
@@ -91,5 +101,5 @@ export function loadPremises(raw) {
     scenarios[name] = merge(base, plain);
     check(scenarios[name], `scenarios.${name}.`, { needsVolume: true });
   }
-  return { base, scenarios, sources };
+  return { base, scenarios, sources, currency };
 }

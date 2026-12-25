@@ -43,11 +43,23 @@ Add **model friction**: what in the model makes the customer hesitate (fear of a
 
 **Form your own recommendation before you look at the current price.** Only then compare with what is already published, and say what to do with people who already paid (a locked founder price stays locked).
 
-## 4. Run the numbers
+## 4. Let the owner choose (one stop, before any number)
 
-1. Ask the owner two questions, once: **monthly living cost** and **market value of one hour of their work**. Without an answer, mark them `estimado`; the script warns that the verdict is optimistic.
-2. Write `premissas.json` in the format of `premises.example.json` (next to this file). Every number is `{ "v": …, "src": "medido" | "benchmark" | "estimado", "ref": "…" }`. **Support hours go in `costs.support_hours_per_customer_month`**: support is part of the cost of serving, so the headline margin includes it. Three scenarios at most: pessimista, provavel, otimista; a scenario that changes `plans` repeats the whole array. A one-time plan is `"model": "one_time"` with `update_window_months` (a plain number), `renewal_price` and `renewal_rate`. To set your own bars: `thresholds.gross_margin_min`, `thresholds.cac_payback_max_months`.
-3. Run `node <this skill's folder>/payback.mjs premissas.json`. It prints every number as JSON and writes `pricing-AAAA-MM-DD.html` with the payback chart, in `docs/` if it exists.
+After the search and your own recommendation, stop once and let the owner choose. Use the host's multiple-choice tool if it has one (in Claude Code, `AskUserQuestion`, at most 4 questions per call: send two calls); otherwise a numbered list. In every question your suggestion comes first, marked recommended, followed by 1–3 real alternatives, each with a one-line reason from the product or the search; the owner can always write their own.
+
+**Call 1, the model:** Scale, What, When and Amount, one question each (Amount: your price, one below, one above).
+
+**Call 2, the owner and the market:**
+- **Currencies, multiple choice.** Suggest from the product and its owner (where the customers are, the site's language, the payment provider) and from the opportunity (a market where comparables charge more or competition is thin). Each currency chosen gets its own premises file and its own run: fees, tax and CAC change with the market. An exchange rate is `estimado`.
+- **Monthly living cost** and **market value of one hour of their work**: 2–3 plausible values each, none marked recommended: only the owner knows these.
+
+Skip a question the owner already answered in the request. Do not stop again after this. A question left unanswered takes your suggestion, marked `estimado`; for the owner's two numbers the script then warns that the verdict is optimistic.
+
+## 5. Run the numbers
+
+1. Use the owner's answers from step 4.
+2. Write `premissas.json` (one per currency: `premissas-usd.json`…) in the format of `premises.example.json` (next to this file). Every number is `{ "v": …, "src": "medido" | "benchmark" | "estimado", "ref": "…" }`. **Support hours go in `costs.support_hours_per_customer_month`**: support is part of the cost of serving, so the headline margin includes it. Three scenarios at most: pessimista, provavel, otimista; a scenario that changes `plans` repeats the whole array. A one-time plan is `"model": "one_time"` with `update_window_months` (a plain number), `renewal_price` and `renewal_rate`. To set your own bars: `thresholds.gross_margin_min`, `thresholds.cac_payback_max_months`.
+3. Run `node <this skill's folder>/payback.mjs premissas.json`, once per file. It prints every number as JSON and writes `pricing-AAAA-MM-DD.html` with the payback chart, in `docs/` if it exists.
 
 **Copy the script's numbers. Do not write your own calculation script, and do not round or adjust its results by hand.** To try another price, change the premise and run it again.
 
@@ -56,8 +68,9 @@ Add **model friction**: what in the model makes the customer hesitate (fear of a
 | "I'll write a quick Python model so the owner can change the premises" | The owner changes `premissas.json` and reruns the script. A second model drifts. |
 | "It's read-only, so querying production is fine" | Read-only production data still needs the owner's yes. |
 | "The current price is the starting point" | Anchoring. Your recommendation first, the comparison after. |
+| "The owner will just say yes, I'll skip the choice" | The owner sees things the folders don't. One stop, then no more. |
 
-## 5. The profitability ladder
+## 6. The profitability ladder
 
 The script returns four steps per scenario. Report how far each scenario climbs and with how many customers:
 
@@ -66,7 +79,7 @@ The script returns four steps per scenario. Report how far each scenario climbs 
 3. **Ramen profitable**: pays the fixed cost and the owner's living cost (Paul Graham, 2009).
 4. **Default alive**: pays the fixed cost and the owner at market rate, never less than their living cost (Paul Graham, 2015).
 
-## 6. Deliver in three levels
+## 7. Deliver in three levels
 
 **Level 1, the chat** (≤ ~250 words), these lines in this order:
 
@@ -77,7 +90,8 @@ Alternatives: (a) <model, price, when it wins>  (b) <…>
 Reforge: Scale <…> · What <…> · Amount <…> · When <…>
 Owner payback: month <n> likely · <n> pessimistic · <n> optimistic   Customer payback: <one line>
 Before charging: <the one risk that blocks selling, if any>
-Report: <path to the .md>  ·  Chart: <path to the .html>
+Other currencies: <currency> <price> · Margin <%> · Owner payback month <n>   (one line each, only if more than one)
+Report: <path to the .md>  ·  Chart: <path to each .html>
 ```
 
 **Level 2, the report** `docs/pricing-AAAA-MM-DD.md` (root if there is no `docs/`; never overwrite, use `-2`, `-3`), with these sections:
@@ -95,7 +109,7 @@ Report: <path to the .md>  ·  Chart: <path to the .html>
 ## Restrictions
 
 - Never change the product's code or data. Write only the report, the premises and the chart.
-- The product's currency; an exchange rate is `estimado`.
+- Only the currencies the owner chose; an exchange rate is `estimado`. `currency` is an ISO code (BRL, USD, EUR); `R$`, `US$` and `€` are accepted.
 - Include tax, payment fees, fixed infrastructure and human cost (support, content), not only the model cost.
 - A referral discount always has a cap (`referral_cap_pct`).
 
