@@ -63,3 +63,55 @@ export function unitEconomics(p) {
   }
   return out;
 }
+
+// The business month by month: cohorts arrive at the start of a month, churn at its end.
+export function simulateBusiness(p) {
+  const c = p.costs, a = p.acquisition;
+  const horizon = p.horizon_months ?? 12;
+  const free = a.free_months ?? 0;
+  const churn = Math.min(Math.max(p.churn_monthly ?? 0, 0), 1);
+  const discount = discountFor(a);
+  const serve = serviceCost(c);
+  let founderLeft = Math.max(a.founder_spots ?? 0, 0);
+  const cohorts = [];
+  const months = [];
+  let cumulative = 0, breakeven_month = null, monthly_profit_month = null;
+
+  for (let m = 1; m <= horizon; m++) {
+    const total = Math.max(p.new_customers_per_month, 0);
+    const founders = Math.min(total, founderLeft);
+    founderLeft -= founders;
+    for (const plan of p.plans) {
+      if (founders > 0) cohorts.push({ plan, price: a.founder_price, start: m, count: founders * plan.share });
+      if (total - founders > 0) cohorts.push({ plan, price: plan.price, start: m, count: (total - founders) * plan.share });
+    }
+
+    let revenue = 0, costs = 0, active = 0;
+    for (const k of cohorts) {
+      const age = m - k.start + 1;
+      active += k.count;
+      costs += k.count * serve;
+      let pays = 0;
+      if (age > free) {
+        const paid = k.price * (1 - discount);
+        if (k.plan.model === 'one_time') {
+          const window = k.plan.update_window_months || 12;
+          if (age === free + 1) pays = paid;
+          else if (age === free + window + 1) pays = (k.plan.renewal_price ?? 0) * (1 - discount) * (k.plan.renewal_rate ?? 0);
+        } else pays = paid;
+      }
+      if (pays > 0) {
+        revenue += k.count * pays * (1 - c.tax_pct);
+        costs += k.count * fee(c, pays);
+      }
+    }
+    costs += total * (a.cac ?? 0) + (c.fixed_monthly ?? 0) + (m === 1 ? (c.initial_investment ?? 0) : 0);
+    const net = revenue - costs;
+    cumulative += net;
+    months.push({ m, new: total, active, revenue, costs, net, cumulative });
+    if (monthly_profit_month === null && net >= 0) monthly_profit_month = m;
+    if (breakeven_month === null && cumulative >= 0) breakeven_month = m;
+    for (const k of cohorts) k.count *= 1 - churn;
+  }
+  return { months, breakeven_month, monthly_profit_month };
+}
