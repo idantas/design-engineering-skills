@@ -1,6 +1,8 @@
 // All the money math. Everything here is per customer-month unless the name says otherwise.
 
 const MAX_PAYBACK_MONTHS = 60;
+// Shown when the owner has no monthly goal yet, in the product's currency.
+const REFERENCE_GOALS = [5000, 10000, 20000];
 
 function discountFor(acq) {
   return Math.min((acq.referrals_per_customer ?? 0) * (acq.referral_discount_pct ?? 0), acq.referral_cap_pct ?? 0);
@@ -133,28 +135,28 @@ export function ladder(p, unit, business) {
   const paybacks = p.plans.map(plan => unit[plan.id].full.cac_payback_months);
   const worstPayback = paybacks.includes(null) ? null : Math.max(...paybacks);
 
-  // Steps 3 and 4 pay the owner while the business keeps acquiring at the scenario's pace:
-  // the need includes that month's acquisition spend, and a step is reached in the first
-  // month whose profit (revenue − all costs, acquisition included) covers the owner.
+  // Steps 3 and 4 count the business while it keeps acquiring at the scenario's pace: the
+  // monthly need includes that acquisition spend, and a step is reached in the first month
+  // whose profit (revenue − all costs, acquisition included) covers the amount.
   const acquisition = Math.max(p.new_customers_per_month ?? 0, 0) * (p.acquisition.cac ?? 0);
   const fixed = p.costs.fixed_monthly ?? 0;
-  const o = p.owner ?? {};
-  const climb = (step, name, ownerPay) => {
-    const monthlyNeed = fixed + ownerPay + acquisition;
-    if (avg <= 0) {
-      return { step, name, pass: false, value: avg, threshold: monthlyNeed, customers_needed: null, reached_month: null, reason: 'contribution per customer ≤ 0' };
-    }
-    const customers_needed = Math.ceil(monthlyNeed / avg);
-    const hit = business.months.find(m => m.net >= ownerPay);
-    const reached_month = hit ? hit.m : null;
-    return { step, name, pass: reached_month !== null, value: avg, threshold: monthlyNeed, customers_needed, reached_month };
+  const need = amount => (avg > 0 ? Math.ceil((fixed + acquisition + amount) / avg) : null);
+  const NONE = 'contribution per customer ≤ 0';
+  const climb = (step, name, amount) => {
+    const hit = business.months.find(m => m.net >= amount);
+    const reached_month = avg > 0 && hit ? hit.m : null;
+    return { step, name, pass: reached_month !== null, value: avg, threshold: amount, customers_needed: need(amount), reached_month, ...(avg > 0 ? {} : { reason: NONE }) };
   };
+  const profit_last_month = business.months.length ? business.months[business.months.length - 1].net : 0;
+  const goal = typeof p.goal_monthly === 'number'
+    ? { ...climb(4, 'goal', p.goal_monthly), profit_last_month }
+    : { step: 4, name: 'goal', pass: false, value: avg, threshold: null, customers_needed: null, reached_month: null, reason: 'no goal', profit_last_month,
+        references: (p.reference_goals ?? REFERENCE_GOALS).map(g => ({ goal: g, customers_needed: need(g) })) };
 
   return [
     { step: 1, name: 'gross_margin', pass: margin >= marginMin, value: margin, threshold: marginMin },
     { step: 2, name: 'cac_payback', pass: worstPayback !== null && worstPayback <= paybackMax, value: worstPayback, threshold: paybackMax },
-    climb(3, 'ramen', o.living_cost_monthly ?? 0),
-    // The owner's pay is at least their living cost, so step 4 never sits below step 3.
-    climb(4, 'default_alive', Math.max(o.living_cost_monthly ?? 0, (o.market_hourly_rate ?? 0) * (o.hours_per_month ?? 0))),
+    climb(3, 'pays_monthly', 0),
+    goal,
   ];
 }

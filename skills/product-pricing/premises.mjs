@@ -10,7 +10,6 @@ const REQUIRED = [
   'costs.tax_pct', 'costs.payment_fee_pct', 'costs.payment_fee_fixed', 'costs.variable_per_unit',
   'costs.units_per_customer_month', 'costs.support_hours_per_customer_month', 'costs.support_hourly_rate',
   'costs.fixed_monthly', 'acquisition.cac', 'churn_monthly',
-  'owner.living_cost_monthly', 'owner.market_hourly_rate', 'owner.hours_per_month',
 ];
 
 export class PremiseError extends Error {
@@ -38,6 +37,11 @@ function unwrap(node, path, sources, key = '') {
     if (!SOURCES.includes(node.src)) throw new PremiseError(path, `src must be one of ${SOURCES.join(', ')}`);
     sources.push({ path, v: node.v, src: node.src, ref: node.ref ?? null });
     return node.v;
+  }
+  // The amounts offered to the owner as monthly goals: product decisions, written as plain numbers.
+  if (key === 'reference_goals') {
+    if (!Array.isArray(node) || !node.every(x => typeof x === 'number' && Number.isFinite(x) && x >= 0)) throw new PremiseError(path, 'reference_goals must be a list of plain numbers');
+    return node;
   }
   if (Array.isArray(node)) return node.map((x, i) => unwrap(x, `${path}[${i}]`, sources));
   if (isObject(node)) {
@@ -75,6 +79,12 @@ function check(p, prefix, { needsVolume }) {
   if (needsVolume && !isNum(p.new_customers_per_month)) throw new PremiseError(at('new_customers_per_month'), 'each scenario needs new_customers_per_month');
 }
 
+// What the product must leave per month. Optional; older premises gave the owner's living cost.
+function withGoal(p) {
+  if (p.goal_monthly === undefined && isNum(p.owner?.living_cost_monthly)) p.goal_monthly = p.owner.living_cost_monthly;
+  return p;
+}
+
 function merge(base, over) {
   if (!isObject(base) || !isObject(over)) return over;
   const out = { ...base };
@@ -98,7 +108,7 @@ export function loadPremises(raw) {
   for (const [name, over] of Object.entries(rawScenarios)) {
     if (!isObject(over)) throw new PremiseError(`scenarios.${name}`, 'a scenario must be an object');
     const plain = unwrap(over, `scenarios.${name}`, sources);
-    scenarios[name] = merge(base, plain);
+    scenarios[name] = withGoal(merge(base, plain));
     check(scenarios[name], `scenarios.${name}.`, { needsVolume: true });
   }
   return { base, scenarios, sources, currency };
