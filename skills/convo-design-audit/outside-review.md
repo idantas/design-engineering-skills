@@ -11,6 +11,7 @@ Project context:
 - Conditions of use: <...>
 - Project guardrails: <rules already defined, or "none written">
 - What the system can do today: <actions and features that exist>
+- Business goal, and what each piece of data asked for really changes (checked in the product): <...>
 
 Proposal:
 <text of the lines, options and screens, in the order they appear>

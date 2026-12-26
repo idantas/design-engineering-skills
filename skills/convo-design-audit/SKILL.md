@@ -20,8 +20,9 @@ Before judging, take from the project (instruction and design files, or what the
 2. **Conditions of use:** environment, connection, hands, noise, hurry.
 3. **Project guardrails:** conversation and interface rules already defined.
 4. **What the system does today:** actions and features that exist.
+5. **The business goal, and what each piece of data asked for really changes:** what the business wants from the conversation, and for every question that asks for data, what the answer changes for the person, checked in the product (code, flow, docs), not supposed from the question. A field that looks like it unlocks something may unlock nothing.
 
-Whatever is not written down, assume it and state it in one line ("Assumed: …").
+Whatever is not written down or could not be checked, assume it and state it in one line ("Assumed: …").
 
 ## 2. Classify the moment
 
@@ -45,10 +46,12 @@ Introduction · Orientation (questions and options) · Action · Guidance and cl
 11. Error / "I don't know": does it say what happened, about what, and what to try? Clarity, then comfort? Is there a path to a human?
 12. Voice: is it clear whose turn it is? Do code, list and number also go to the screen? Can it be interrupted?
 13. Generated answer: if it is cut off halfway, is what arrived safe? (ai-era, streaming)
-14. Is personal data requested with the reason said on the spot, as a benefit to the person in a few words, and only when the request changes what they get? A low-risk request (a name to greet them) needs no reason; explaining a system rule is extra load. (ai-era, Privacy)
+14. Does personal data come with its reason, as a benefit to the person in a few words, and only when the answer changes what they get? The reason can come after the answer, shown only to those who gain from it ("Great, I'll build your plan for X"). It must come on the spot for sensitive data (health, documents, money, exact location) and for data the business uses for something else (a sales call, marketing), which is said in the open (Hall, Ch.2 l.1555). A low-risk request (a name to greet them) needs no reason; explaining a system rule is extra load. (ai-era, Privacy)
 
 **About the review itself:**
 15. Does every suggested change use only what the system does today? If it requires a new feature, mark it **[new feature]**.
+16. Before delivering, put every suggested change through the same tests you applied to the original: does it make sense on its own, with its object? Is it true for everyone who will read it, or does it state the condition? Does it respect the project guardrails? Does it keep everything the product does (no option, step or action the system performs is cut or hidden)? Fix or drop a change that fails.
+17. Before marking a failure, look for the book's rule on the other side. Example: "something useful before asking for data" (Hall, Ch.3 l.1865) against "first the question that defines the rest" (Hall, Ch.3 l.2265). When the books have a rule for both sides, it is the owner's choice: check whether the other side's reason holds in this product; if it does, or if you could not check it, it is not a failure: it goes in "Owner's choices", with the condition that decides it. Still failures, whatever the other side says: risk to the person, a statement without a source, a promise of something the product does not do, data used without saying so. (This adds to Maeda's "a justified break passes", which covers only a reason already written down.)
 
 Methods: read the line aloud; write the anti-version (the robotic way) and see whether the proposal looks like it; sweep for banned words ("Oops", "smart", "helpful", "innovative", "Submit", "Click here", "simply", "obviously", the product talking about itself in the third person, or their equivalents in the product's language — full list in `hall.md#tone-and-words`).
 
@@ -58,13 +61,16 @@ Methods: read the line aloud; write the anti-version (the robotic way) and see w
 **Verdict:** pass | pass with fixes | redo — <one sentence with the reason>
 
 **What fails** (0 to 5, most serious first)
-1. "<excerpt from the proposal>" → <rule> (<Hall|Maeda>, <location> or ai-era, <section>) → <suggested change>
+1. "<excerpt from the proposal>" → <rule> (<Hall|Maeda>, <location> or ai-era, <section>) → <suggested change> · <normal path | detour>
 
 **Project guardrails touched:** <project rule and how the proposal touches it, or "none">
+
+**Owner's choices:** <the two rules, and which side's reason holds in the product; omit the line if there is none>
 
 **Assumed:** <what was not written down, or omit the line>
 ```
 
+- **Most serious first** = harm × frequency. End each failure with "normal path" (everyone who goes through this step sees it) or "detour" (only when something goes off the usual way). A rare detour with high harm (the person thinks they paid) still comes before a frequent detail.
 - **Redo** = any failure of source, of risk or of an action that does not exist, or more than 5 failures. **Pass with fixes** = only local changes to text, order or label.
 - A failure is what the proposal does wrong in its own moment. A topic it does not touch (another step of the flow, a feature that could exist) does not become a failure.
 - "Pass" is a valid verdict: if nothing violates a sourced rule, say "pass" and list 0 failures. Personal taste is not a failure.
@@ -72,7 +78,7 @@ Methods: read the line aloud; write the anti-version (the robotic way) and see w
 - A proposal that follows a project guardrail and goes against a book: it goes in "Guardrails touched", not in "What fails".
 - More than 5 failures: keep the 5 most serious and change the verdict to "redo".
 - Do not rewrite the whole proposal or repeat what is good.
-- The output ends at the "Assumed" line (or at "Guardrails", if there is no assumption). After it, nothing: no version putting it all together, no offer, no comment about the outside review.
+- The output ends at the "Assumed" line (or at the last line before it, if there is no assumption). After it, nothing: no version putting it all together, no offer, no comment about the outside review.
 
 ## 5. Outside review
 
