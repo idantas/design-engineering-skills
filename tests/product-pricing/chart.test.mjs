@@ -116,3 +116,18 @@ test('the y axis always reaches the highest value', () => {
   assert.ok(bars.length > 0);
   for (const [, x, w] of bars) assert.ok(Number(x) + Number(w) <= 712.5, `${x} + ${w}`);
 });
+
+test('markdown: italic inside bold and bold inside italic', () => {
+  assert.equal(markdown('**Users and Habit Zone (Nir Eyal, *Hooked*):** text'), '<p><strong>Users and Habit Zone (Nir Eyal, <em>Hooked</em>):</strong> text</p>');
+  assert.equal(markdown('*see **this** now*'), '<p><em>see <strong>this</strong> now</em></p>');
+  assert.equal(markdown('**a *x***'), '<p><strong>a <em>x</em></strong></p>');
+  assert.equal(markdown('**a** and *b* and 2 * 3'), '<p><strong>a</strong> and <em>b</em> and 2 * 3</p>');
+});
+
+test('table cells never split a word; only prose may break long words', () => {
+  const html = page();
+  const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  assert.ok(!/main \{[^}]*overflow-wrap: anywhere/.test(css), 'main must not break any word');
+  assert.match(css, /p, li \{[^}]*overflow-wrap: anywhere/);
+  assert.match(css, /td, th \{[^}]*overflow-wrap: normal; word-break: normal; hyphens: none/);
+});

@@ -118,3 +118,19 @@ test('--no-page prints the numbers and writes nothing', () => {
   assert.ok(out.scenarios.provavel);
   assert.equal(readdirSync(dir).filter(f => f.endsWith('.html')).length, 0);
 });
+
+test('with --report the page takes the report name and replaces its own earlier page', () => {
+  const dir = fresh();
+  writeFileSync(join(dir, 'premissas.json'), JSON.stringify(example()));
+  writeFileSync(join(dir, 'pricing-2026-12-24-2.md'), '# First\n');
+  const go = () => spawnSync(process.execPath, [CLI, 'premissas.json', '--report', 'pricing-2026-12-24-2.md', '--date', '2026-12-24'], { cwd: dir, encoding: 'utf8' });
+  const first = JSON.parse(go().stdout);
+  assert.equal(first.html_path, join(dir, 'pricing-2026-12-24-2.html'));
+  assert.equal(first.replaced, false);
+  writeFileSync(join(dir, 'pricing-2026-12-24-2.md'), '# Second\n');
+  const second = JSON.parse(go().stdout);
+  assert.equal(second.html_path, first.html_path);
+  assert.equal(second.replaced, true);
+  assert.ok(readFileSync(second.html_path, 'utf8').includes('Second'));
+  assert.equal(readdirSync(dir).filter(f => f.endsWith('.html')).length, 1);
+});

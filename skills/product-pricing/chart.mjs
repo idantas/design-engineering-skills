@@ -203,7 +203,7 @@ export function markdown(md) {
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const inline = s => esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*\*((?:[^*]|\*[^*]+\*)+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, text, href) => (/^(https?:|mailto:|[^:]+$)/.test(href) ? `<a href="${href}">${text}</a>` : text));
   const lines = md.replace(/\r/g, '').split('\n');
@@ -288,13 +288,13 @@ export function renderPage({ lang = 'en', runs, report = '' }) {
   --s1: #338ced; --s2: #e76624; --s3: #00a888; --ok: #53c556; --bad: #eb6263; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--plane); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 820px; margin: 0 auto; padding: 40px 24px 80px; overflow-wrap: anywhere; }
+main { max-width: 820px; margin: 0 auto; padding: 40px 24px 80px; }
 h1 { font-size: 28px; line-height: 1.25; margin: 0 0 16px; } h2 { font-size: 21px; margin: 48px 0 12px; } h3 { font-size: 17px; margin: 32px 0 4px; } h4 { font-size: 15px; margin: 24px 0 4px; }
-p, li { max-width: 68ch; } ul, ol { padding-left: 22px; } li { margin: 2px 0; }
+p, li { max-width: 68ch; overflow-wrap: anywhere; } h1, h2, h3, h4 { overflow-wrap: anywhere; } ul, ol { padding-left: 22px; } li { margin: 2px 0; }
 a { color: var(--s1); } code { font-size: 0.9em; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
 .sub, .muted { color: var(--muted); } .sub { margin: 0 0 12px; font-size: 14px; }
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; } td, th { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; } td, th { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--grid); overflow-wrap: normal; word-break: normal; hyphens: none; }
 th { color: var(--muted); font-weight: 500; } td { font-variant-numeric: tabular-nums; }
 .numbers-block { margin: 32px 0; } .run { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 24px 24px; margin: 16px 0; }
 .run h2 { margin-top: 20px; }

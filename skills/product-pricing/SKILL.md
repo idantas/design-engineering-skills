@@ -94,7 +94,7 @@ Call 2 has at most 4 questions: currencies, goal, habit, running costs (drop the
    - `acquisition.founder_plans: ["id", …]`: the plans that offer the founder price (all, when absent).
    - `costs.fixed_items: [{ "name": "Hosting", "v": 120, "src": "informado" }, …]` in place of `fixed_monthly`: the script adds them up.
 3. Run `node <this skill's folder>/payback.mjs premissas.json [other.json …] --no-page`. It prints every number as JSON: per scenario the ladder, the payback, and `sensitivity`, the estimated premises that most move the verdict.
-4. Write the report (step 8), then run it again with every file and `--report docs/pricing-AAAA-MM-DD.md`: it writes **one** `pricing-AAAA-MM-DD.html` (in `docs/` if it exists) with the report, every run, the charts, the ladder and the sensitivity bars, and a price control that recomputes the curves. Put `<!-- charts -->` in the report where the numbers should go (default: after section 1).
+4. Write the report (step 8), then run it again with every file and `--report docs/pricing-AAAA-MM-DD.md`: it writes **one** page named after the report (`pricing-AAAA-MM-DD-2.md` → `pricing-AAAA-MM-DD-2.html`, in `docs/` if it exists; running the same report again replaces its page, and the JSON says `replaced: true`) with the report, every run, the charts, the ladder and the sensitivity bars, and a price control that recomputes the curves. Put `<!-- charts -->` in the report where the numbers should go (default: after section 1).
 
 **Copy the script's numbers. Do not write your own calculation script, and do not round or adjust its results by hand.** To try another price, change the premise and run it again.
 

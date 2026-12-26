@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Usage: node payback.mjs <premissas.json> [more.json …] [--report <report.md>] [--out <dir>] [--date AAAA-MM-DD] [--no-page]
 // Each premises file is one run. Prints every number as JSON on stdout and writes one
-// pricing-<date>.html with the report and every run (never overwrites). --no-page: numbers only.
+// pricing-<date>.html with every run (never overwrites; a second run gets -2). With --report the
+// page takes the report's name (pricing-x.md → pricing-x.html) and replaces it on a rerun. --no-page: numbers only.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
-import { join, resolve, basename } from 'node:path';
+import { join, resolve, basename, extname } from 'node:path';
 import { loadPremises, PremiseError } from './premises.mjs';
 import { unitEconomics, simulateBusiness, ladder, sensitivity } from './model.mjs';
 import { renderPage } from './chart.mjs';
@@ -61,18 +62,26 @@ let report = '';
 const reportPath = opt('--report');
 if (reportPath) { try { report = readFileSync(reportPath, 'utf8'); } catch (e) { fail(`cannot read ${reportPath}: ${e.message}`); } }
 
-let html_path = null;
+let html_path = null, replaced = false;
 if (!args.includes('--no-page')) {
   const now = new Date();
   const local = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const date = opt('--date') ?? local;
   const dir = resolve(opt('--out') ?? (existsSync('docs') && statSync('docs').isDirectory() ? 'docs' : '.'));
   mkdirSync(dir, { recursive: true });
-  html_path = join(dir, `pricing-${date}.html`);
-  for (let n = 2; existsSync(html_path); n++) html_path = join(dir, `pricing-${date}-${n}.html`);
-  writeFileSync(html_path, renderPage({ lang: runs[0].lang, runs: runs.map(r => r.page), report }), { flag: 'wx' });
+  const page = renderPage({ lang: runs[0].lang, runs: runs.map(r => r.page), report });
+  if (reportPath) {
+    // The page of a report is named after it and replaced when that report is run again.
+    html_path = join(dir, `${basename(reportPath, extname(reportPath))}.html`);
+    replaced = existsSync(html_path);
+    writeFileSync(html_path, page);
+  } else {
+    html_path = join(dir, `pricing-${date}.html`);
+    for (let n = 2; existsSync(html_path); n++) html_path = join(dir, `pricing-${date}-${n}.html`);
+    writeFileSync(html_path, page, { flag: 'wx' });
+  }
 }
 
 const { file, run, ...first } = runs[0].out;
-const output = runs.length === 1 ? { html_path, ...first } : { html_path, runs: runs.map(r => r.out) };
+const output = runs.length === 1 ? { html_path, replaced, ...first } : { html_path, replaced, runs: runs.map(r => r.out) };
 process.stdout.write(JSON.stringify(output, null, 2) + '\n');
