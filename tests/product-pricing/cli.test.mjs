@@ -70,3 +70,51 @@ test('a currency symbol does not crash the chart', () => {
   const r = run(dir, raw);
   assert.equal(r.status, 0, r.stderr);
 });
+
+test('each scenario says which estimated premises decide it', () => {
+  const raw = example();
+  raw.costs.support_hours_per_customer_month = { v: 0.4, src: 'estimado' };
+  raw.costs.tax_pct.src = 'benchmark';
+  const out = JSON.parse(run(fresh(), raw).stdout);
+  const s = out.scenarios.provavel.sensitivity;
+  assert.ok(Array.isArray(s) && s.length > 0 && s.length <= 5);
+  assert.equal(s[0].path, 'costs.support_hours_per_customer_month');
+  assert.ok(s.every(x => x.path !== 'costs.tax_pct'));
+  assert.ok(s.every(x => !x.path.startsWith('scenarios.')));
+});
+
+test('several premises files make one page with every run', () => {
+  const dir = fresh();
+  writeFileSync(join(dir, 'a.json'), JSON.stringify(example()));
+  const b = example(); b.run = 'Higher price'; b.plans[0].price.v = 70;
+  writeFileSync(join(dir, 'b.json'), JSON.stringify(b));
+  writeFileSync(join(dir, 'r.md'), '# Report\n\n## 1. Answers\n\nThe price.\n\n## 2. Verdict\n');
+  const r = spawnSync(process.execPath, [CLI, 'a.json', 'b.json', '--report', 'r.md', '--date', '2026-12-24'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.runs.length, 2);
+  assert.equal(out.runs[1].run, 'Higher price');
+  assert.equal(readdirSync(dir).filter(f => f.endsWith('.html')).length, 1);
+  const html = readFileSync(out.html_path, 'utf8');
+  assert.ok(html.includes('Higher price') && html.includes('1. Answers'));
+});
+
+test('a bad file among several names the file', () => {
+  const dir = fresh();
+  writeFileSync(join(dir, 'a.json'), JSON.stringify(example()));
+  const b = example(); delete b.acquisition.cac.src;
+  writeFileSync(join(dir, 'b.json'), JSON.stringify(b));
+  const r = spawnSync(process.execPath, [CLI, 'a.json', 'b.json'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /b\.json: .*acquisition\.cac/);
+});
+
+test('--no-page prints the numbers and writes nothing', () => {
+  const dir = fresh();
+  const r = run(dir, example(), '--no-page');
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.html_path, null);
+  assert.ok(out.scenarios.provavel);
+  assert.equal(readdirSync(dir).filter(f => f.endsWith('.html')).length, 0);
+});

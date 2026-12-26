@@ -126,3 +126,33 @@ test('legacy owner living cost becomes goal_monthly', () => {
 test('reference goals must be plain numbers', () => {
   const raw = example(); raw.reference_goals = [1000, 'two']; fails(raw, 'reference_goals');
 });
+
+test('fixed costs can be listed item by item, as the owner told them', async () => {
+  const { loadPremises } = await import('../../skills/product-pricing/premises.mjs');
+  const { example } = await import('./helpers.mjs');
+  const raw = example();
+  delete raw.costs.fixed_monthly;
+  raw.costs.fixed_items = [
+    { name: 'Hosting', v: 120, src: 'informado' },
+    { name: 'Database', v: 80, src: 'informado', ref: 'invoice of December' },
+  ];
+  const { scenarios, sources } = loadPremises(raw);
+  assert.equal(scenarios.provavel.costs.fixed_monthly, 200);
+  assert.ok(sources.some(s => s.path === 'costs.fixed_items[0]' && s.name === 'Hosting' && s.src === 'informado'));
+});
+
+test('fixed_items and fixed_monthly cannot both be given', async () => {
+  const { loadPremises, PremiseError } = await import('../../skills/product-pricing/premises.mjs');
+  const { example } = await import('./helpers.mjs');
+  const raw = example();
+  raw.costs.fixed_items = [{ name: 'Hosting', v: 120, src: 'informado' }];
+  assert.throws(() => loadPremises(raw), e => e instanceof PremiseError && e.path === 'costs.fixed_items');
+});
+
+test('a fixed item needs a name', async () => {
+  const { loadPremises, PremiseError } = await import('../../skills/product-pricing/premises.mjs');
+  const { example } = await import('./helpers.mjs');
+  const raw = example(); delete raw.costs.fixed_monthly;
+  raw.costs.fixed_items = [{ v: 120, src: 'informado' }];
+  assert.throws(() => loadPremises(raw), e => e instanceof PremiseError && e.path === 'costs.fixed_items[0]');
+});
